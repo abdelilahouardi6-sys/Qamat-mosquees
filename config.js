@@ -1,8 +1,8 @@
 // Réglages communs de la page mosquée et de l'affiche.
-// La clé « anon » de Supabase est publique (elle est déjà dans l'app) : elle ne permet que de lire.
+// La clé « publishable » de Supabase est publique (elle est déjà dans l'app) : elle ne permet que de lire.
 window.QAMAT = {
   supabaseUrl: 'https://qckjmohrdlnxbyfufxwf.supabase.co',
-  supabaseAnonKey: 'COLLER_ICI_LA_CLE_ANON',
+  supabaseAnonKey: 'sb_publishable_3DCdiM5eMZTu4SBAUu36sg_wL2aUeAL',
   // Adresse publique de ce dossier (sans « / » final), utilisée dans le QR code.
   siteUrl: 'https://abdelilahouardi6-sys.github.io/qamat-mosquees',
   appScheme: 'masjidi://',
@@ -13,7 +13,7 @@ window.QAMAT = {
 // Lecture d'une mosquée et de son horaire d'iqama en vigueur aujourd'hui.
 window.loadMosque = async function loadMosque(id) {
   const c = window.QAMAT;
-  const headers = { apikey: c.supabaseAnonKey, Authorization: 'Bearer ' + c.supabaseAnonKey };
+  const headers = { apikey: c.supabaseAnonKey };
   const d = new Date();
   const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const enc = encodeURIComponent(id);
