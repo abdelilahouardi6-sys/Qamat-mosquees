@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compte Qamat</title>
+<style>
+/* Page d'arrivée des liens envoyés par courriel : confirmation du compte, nouveau mot de passe. */
+:root{--card:#123E4A;--ink:#F8F5EE;--muted:#A9C4CB;--gold:#E9BE62}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#134250,#0B2C36);color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}
+main{max-width:460px;margin:0 auto;padding:40px 18px}
+.brand{color:var(--gold);font-weight:700}
+h1{font-size:26px;line-height:1.2;margin:14px 0 8px}
+p{color:var(--muted)}
+label{display:block;font-size:14px;margin:16px 0 6px}
+input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid #2C5C69;background:#0E3440;color:var(--ink)}
+button{width:100%;margin-top:18px;font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;min-height:48px;
+  background:linear-gradient(180deg,#F8DC8C,#E9BE62 55%,#D19D45);color:#1C1405;cursor:pointer}
+.err{color:#F87171}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Qamat · قامت</div>
+  <div id="view"><p>…</p></div>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+  const T = {
+    fr: { okTitle: 'Courriel confirmé', okBody: "Votre compte responsable est activé. Revenez dans l'app Qamat, Espace mosquée, et connectez-vous.",
+      errTitle: 'Lien expiré ou déjà utilisé', errBody: "Demandez un nouveau message depuis l'app (Espace mosquée).",
+      newTitle: 'Nouveau mot de passe', pw: 'Nouveau mot de passe (8 caractères minimum)', save: 'Enregistrer',
+      short: 'Au moins 8 caractères.', saved: "Mot de passe changé. Connectez-vous dans l'app Qamat avec le nouveau." },
+    en: { okTitle: 'Email confirmed', okBody: 'Your manager account is active. Go back to the Qamat app, Mosque area, and sign in.',
+      errTitle: 'Link expired or already used', errBody: 'Ask for a new message from the app (Mosque area).',
+      newTitle: 'New password', pw: 'New password (at least 8 characters)', save: 'Save',
+      short: 'At least 8 characters.', saved: 'Password changed. Sign in to the Qamat app with the new one.' },
+    es: { okTitle: 'Correo confirmado', okBody: 'Su cuenta de responsable está activa. Vuelva a la app Qamat, Espacio mezquita, e inicie sesión.',
+      errTitle: 'Enlace caducado o ya usado', errBody: 'Pida un nuevo mensaje desde la app (Espacio mezquita).',
+      newTitle: 'Nueva contraseña', pw: 'Nueva contraseña (mínimo 8 caracteres)', save: 'Guardar',
+      short: 'Mínimo 8 caracteres.', saved: 'Contraseña cambiada. Inicie sesión en la app Qamat con la nueva.' },
+    ar: { okTitle: 'تم تأكيد البريد', okBody: 'حساب المسؤول مفعّل. ارجع إلى تطبيق قامت، فضاء المسجد، وسجّل الدخول.',
+      errTitle: 'الرابط منتهي أو مستخدم', errBody: 'اطلب رسالة جديدة من التطبيق (فضاء المسجد).',
+      newTitle: 'كلمة مرور جديدة', pw: 'كلمة المرور الجديدة (8 أحرف على الأقل)', save: 'حفظ',
+      short: '8 أحرف على الأقل.', saved: 'تم تغيير كلمة المرور. سجّل الدخول في تطبيق قامت بالكلمة الجديدة.' },
+  };
+  const nav = (navigator.language || 'fr').slice(0, 2);
+  const lang = T[nav] ? nav : 'fr';
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  if (lang === 'ar') document.documentElement.dir = 'rtl';
+
+  const view = document.getElementById('view');
+  const show = (title, body, cls) => {
+    const h = document.createElement('h1'); h.textContent = title;
+    const p = document.createElement('p'); p.textContent = body; if (cls) p.className = cls;
+    view.replaceChildren(h, p);
+  };
+
+  const params = new URLSearchParams(location.hash.replace(/^#/, '') || location.search);
+  const type = params.get('type');
+  const hasError = params.get('error') || params.get('error_code');
+
+  if (hasError) {
+    show(t.errTitle, t.errBody);
+  } else if (type === 'recovery' && window.supabase) {
+    const client = window.supabase.createClient(window.QAMAT.supabaseUrl, window.QAMAT.supabaseAnonKey, {
+      auth: { persistSession: false, detectSessionInUrl: true },
+    });
+    const h = document.createElement('h1'); h.textContent = t.newTitle;
+    const form = document.createElement('form');
+    const label = document.createElement('label'); label.textContent = t.pw; label.htmlFor = 'pw';
+    const input = document.createElement('input'); input.type = 'password'; input.id = 'pw'; input.autocomplete = 'new-password';
+    const btn = document.createElement('button'); btn.type = 'submit'; btn.textContent = t.save;
+    const msg = document.createElement('p');
+    form.append(label, input, btn, msg);
+    view.replaceChildren(h, form);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (input.value.length < 8) { msg.className = 'err'; msg.textContent = t.short; return; }
+      btn.disabled = true;
+      const { error } = await client.auth.updateUser({ password: input.value });
+      btn.disabled = false;
+      if (error) { msg.className = 'err'; msg.textContent = error.message; }
+      else { show(t.newTitle, t.saved); }
+    });
+  } else {
+    show(t.okTitle, t.okBody);
+  }
+}
+</script>
+</body>
+</html>
