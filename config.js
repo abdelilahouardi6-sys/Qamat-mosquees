@@ -4,7 +4,7 @@ window.QAMAT = {
   supabaseUrl: 'https://qckjmohrdlnxbyfufxwf.supabase.co',
   supabaseAnonKey: 'sb_publishable_3DCdiM5eMZTu4SBAUu36sg_wL2aUeAL',
   // Adresse publique de ce dossier (sans « / » final), utilisée dans le QR code.
-  siteUrl: 'https://abdelilahouardi6-sys.github.io/qamat-mosquees',
+  siteUrl: 'https://abdelilahouardi6-sys.github.io/Qamat-mosquees',
   appScheme: 'masjidi://',
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.abjare.masjidi',
   appStoreUrl: null,
