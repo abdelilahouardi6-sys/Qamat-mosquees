@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horaires d'iqama – Qamat</title>
+<meta name="description" content="Horaires d'iqama de la mosquée, publiés par ses responsables, avec l'app gratuite Qamat.">
+<style>
+/* Page ouverte par le QR code de l'affiche : iqama du jour + installer l'app. */
+:root{--bg:#0B2C36;--card:#123E4A;--ink:#F8F5EE;--muted:#A9C4CB;--gold:#E9BE62;--goldInk:#1C1405}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#134250 0%,#0E3440 55%,#0B2C36 100%);color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 18px 40px}
+.brand{color:var(--gold);font-weight:700;letter-spacing:.02em;font-size:15px}
+h1{font-size:28px;line-height:1.15;margin:10px 0 4px;text-wrap:balance}
+.addr{color:var(--muted);margin:0 0 18px;font-size:15px}
+.board{background:var(--card);border-radius:18px;padding:6px 0;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.row:last-child{border-bottom:0}
+.row b{font-size:17px}
+.row span{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;color:var(--gold);white-space:nowrap}
+.small{font-size:13px;color:var(--muted)}
+.note{margin:12px 2px 24px}
+.cta{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:14px;padding:15px;margin-top:10px;min-height:48px}
+.cta.gold{background:linear-gradient(180deg,#F8DC8C,#E9BE62 55%,#D19D45);color:var(--goldInk)}
+.cta.line{border:1px solid var(--gold);color:var(--gold)}
+.state{padding:40px 0;text-align:center;color:var(--muted)}
+[dir=rtl] .row{flex-direction:row-reverse}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Qamat · قامت</div>
+  <div id="content"><p class="state" id="state">…</p></div>
+  <div id="install"></div>
+</main>
+<script src="config.js"></script>
+<script>
+{
+  const T = {
+    fr: { iqama: "Iqama d'aujourd'hui", fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jummah: "Jumu'a",
+      afterAdhan: 'adhan + {n} min', updated: 'Publié par la mosquée, en vigueur depuis le {d}.', none: "Cette mosquée n'a pas encore publié ses iqama.",
+      missing: 'Mosquée introuvable.', error: 'Impossible de charger les horaires. Réessayez plus tard.',
+      open: "Ouvrir dans l'app Qamat", play: 'Installer Qamat (Android)', ios: 'Installer Qamat (iPhone)',
+      why: "Gratuit, sans compte et sans publicité : iqama de vos mosquées, rappels, qibla et Coran." },
+    en: { iqama: "Today's iqama", fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jummah: "Jumu'ah",
+      afterAdhan: 'adhan + {n} min', updated: 'Published by the mosque, in effect since {d}.', none: 'This mosque has not published its iqama times yet.',
+      missing: 'Mosque not found.', error: 'Could not load the times. Please try again later.',
+      open: 'Open in the Qamat app', play: 'Get Qamat (Android)', ios: 'Get Qamat (iPhone)',
+      why: 'Free, no account, no ads: iqama times of your mosques, reminders, qibla and Quran.' },
+    es: { iqama: 'Iqama de hoy', fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jummah: "Yumu'a",
+      afterAdhan: 'adhan + {n} min', updated: 'Publicado por la mezquita, vigente desde el {d}.', none: 'Esta mezquita aún no ha publicado sus horarios de iqama.',
+      missing: 'Mezquita no encontrada.', error: 'No se pudieron cargar los horarios. Inténtelo más tarde.',
+      open: 'Abrir en la app Qamat', play: 'Instalar Qamat (Android)', ios: 'Instalar Qamat (iPhone)',
+      why: 'Gratis, sin cuenta y sin publicidad: iqama de sus mezquitas, recordatorios, qibla y Corán.' },
+    ar: { iqama: 'إقامة اليوم', fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jummah: 'الجمعة',
+      afterAdhan: 'الأذان + {n} دقيقة', updated: 'نشره المسجد، ساري منذ {d}.', none: 'لم ينشر هذا المسجد أوقات الإقامة بعد.',
+      missing: 'المسجد غير موجود.', error: 'تعذّر تحميل الأوقات. حاول لاحقاً.',
+      open: 'افتح في تطبيق قامت', play: 'ثبّت قامت (أندرويد)', ios: 'ثبّت قامت (آيفون)',
+      why: 'مجاني، بلا حساب وبلا إعلانات: إقامة مساجدك، تذكيرات، القبلة والقرآن.' },
+  };
+  const nav = (navigator.language || 'fr').slice(0, 2);
+  const lang = T[nav] ? nav : 'fr';
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  if (lang === 'ar') document.documentElement.dir = 'rtl';
+
+  const content = document.getElementById('content');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const hhmm = (v) => (typeof v === 'string' && /^\d{1,2}:\d{2}/.test(v) ? v.slice(0, 5) : null);
+  const showState = (msg) => { content.replaceChildren(el('p', 'state', msg)); };
+
+  const C = window.QAMAT;
+  const install = document.getElementById('install');
+  const id = window.mosqueIdFromUrl();
+  if (id) {
+    const a = el('a', 'cta line', t.open); a.href = C.appScheme + 'mosque/' + id; install.append(a);
+  }
+  if (C.playStoreUrl) { const a = el('a', 'cta gold', t.play); a.href = C.playStoreUrl; install.append(a); }
+  if (C.appStoreUrl) { const a = el('a', 'cta gold', t.ios); a.href = C.appStoreUrl; install.append(a); }
+  install.append(el('p', 'small note', t.why));
+
+  if (!id) {
+    showState(t.missing);
+  } else {
+    window.loadMosque(id).then(({ mosque, schedule }) => {
+      if (!mosque) { showState(t.missing); return; }
+      document.title = mosque.name + ' – Qamat';
+      const frag = document.createDocumentFragment();
+      frag.append(el('h1', null, mosque.name));
+      const addr = [mosque.address, mosque.city].filter(Boolean).join(', ');
+      if (addr) frag.append(el('p', 'addr', addr));
+      if (!schedule) {
+        frag.append(el('p', 'note', t.none));
+      } else {
+        frag.append(el('p', 'small', t.iqama));
+        const board = el('div', 'board');
+        const rows = [
+          [t.fajr, hhmm(schedule.fajr_iqama)],
+          [t.dhuhr, hhmm(schedule.dhuhr_iqama)],
+          [t.asr, hhmm(schedule.asr_iqama)],
+          [t.maghrib, schedule.maghrib_offset_min != null ? t.afterAdhan.replace('{n}', String(schedule.maghrib_offset_min)) : null],
+          [t.isha, hhmm(schedule.isha_iqama)],
+        ];
+        let jt = schedule.jummah_times;
+        if (typeof jt === 'string') { try { jt = JSON.parse(jt); } catch { jt = null; } }
+        if (Array.isArray(jt) && jt.length) rows.push([t.jummah, jt.map(hhmm).filter(Boolean).join(' · ')]);
+        for (const [name, value] of rows) {
+          if (!value) continue;
+          const r = el('div', 'row'); r.append(el('b', null, name), el('span', null, value)); board.append(r);
+        }
+        frag.append(board);
+        if (schedule.schedule_date) {
+          const [y, m, d] = schedule.schedule_date.split('-').map(Number);
+          const since = new Intl.DateTimeFormat(lang === 'en' ? 'en-CA' : lang === 'fr' ? 'fr-CA' : lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, d));
+          frag.append(el('p', 'small note', t.updated.replace('{d}', since)));
+        }
+      }
+      content.replaceChildren(frag);
+    }).catch(() => showState(t.error));
+  }
+}
+</script>
+</body>
+</html>
