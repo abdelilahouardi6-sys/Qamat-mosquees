@@ -4,6 +4,7 @@
 
   var E = window.QamatEngine;
   var S = window.QamatSky;
+  var H = window.QamatHadiths;
   // Mêmes valeurs que ../config.js, qui utilise une syntaxe trop récente pour les anciennes télés.
   // La clé « publishable » est publique : elle ne permet que de lire.
   var API = 'https://qckjmohrdlnxbyfufxwf.supabase.co/rest/v1/';
@@ -14,6 +15,7 @@
   var REFRESH_MS = 5 * 60000;
 
   var AR = {
+    hadith: 'حديث اليوم', bukhari: 'صحيح البخاري', muslim: 'صحيح مسلم', donate: 'ادعم مسجدك',
     ramadan: 'رمضان', imsak: 'الإمساك', iftar: 'الإفطار', iftarNow: 'حان وقت الإفطار', afterIsha: 'بعد العشاء', dayOf: 'اليوم {a} من {b}', imsakRow: 'الإمساك قبل الفجر',
     beforeIftar: 'قبل الإفطار · الساعة', firstDay: 'أول أيام الصيام: {d}', startsIn: 'بعد {n} يومًا', startsInFew: 'بعد {n} أيام', startsIn2: 'بعد يومين', lastTen: 'العشر الأواخر: تحرّوا ليلة القدر',
     middle: 'منتصف الليل', lastThird: 'الثلث الأخير من الليل',
@@ -31,6 +33,7 @@
     retry: 'إعادة المحاولة', missing: 'المسجد غير موجود', demo: 'عرض تجريبي',
   };
   var FR = {
+    hadith: 'Hadith du jour', bukhari: 'Sahih al-Bukhari', muslim: 'Sahih Muslim', donate: 'Soutenez votre mosquée',
     ramadan: 'Ramadan', imsak: 'Imsak', iftar: 'Iftar', iftarNow: 'C’est l’heure de l’iftar', afterIsha: 'après Isha', dayOf: 'Jour {a} sur {b}', imsakRow: 'Imsak avant Fajr',
     beforeIftar: 'avant l’iftar · il est', firstDay: 'Premier jour : {d}', startsIn: 'dans {n} jours', lastTen: 'Les dix dernières nuits : cherchez la Nuit du Destin',
     middle: 'Milieu de la nuit', lastThird: 'Dernier tiers',
@@ -47,6 +50,7 @@
     retry: 'Réessayer', missing: 'Mosquée introuvable', demo: 'Démonstration',
   };
   var EN = {
+    hadith: 'Hadith of the day', bukhari: 'Sahih al-Bukhari', muslim: 'Sahih Muslim', donate: 'Support your mosque',
     ramadan: 'Ramadan', imsak: 'Imsak', iftar: 'Iftar', iftarNow: 'It is iftar time', afterIsha: 'after Isha', dayOf: 'Day {a} of {b}', imsakRow: 'Imsak before Fajr',
     beforeIftar: 'until iftar · it is', firstDay: 'First day: {d}', startsIn: 'in {n} days', lastTen: 'The last ten nights: seek Laylat al-Qadr',
     middle: 'Middle of the night', lastThird: 'Last third',
@@ -165,7 +169,7 @@
     if (!id) return;
     var enc = encodeURIComponent(id);
     var out = {};
-    var left = 5;
+    var left = 6;
     function got(name, pick) {
       return function (r) {
         out[name] = Array.isArray(r) ? pick(r) : undefined;
@@ -182,7 +186,7 @@
           }
           return;
         }
-        ['approved', 'news', 'tarawih'].forEach(function (k) {
+        ['approved', 'news', 'tarawih', 'donation'].forEach(function (k) {
           if (out[k] === undefined) out[k] = (data && data[k]) || null;
         });
         out.at = Date.now();
@@ -195,9 +199,41 @@
     request('GET', 'mosques?select=id,name,city,latitude,longitude,calculation_method&id=eq.' + enc, null, got('mosque', function (r) { return r[0] || null; }));
     request('GET', 'iqama_schedules?select=*&mosque_id=eq.' + enc + '&order=schedule_date.desc&limit=120', null, got('schedules', function (r) { return r; }));
     request('POST', 'rpc/get_approved_iqama', keys, got('approved', function (r) { return r[0] ? r[0].payload : null; }));
+    // Lien de don saisi par le responsable dans l'app : https seulement, comme dans l'app.
+    request('POST', 'rpc/get_donation_links', keys, got('donation', function (r) {
+      var url = r[0] && r[0].url;
+      return typeof url === 'string' && /^https:\/\/[^\s\/?#]+\.[^\s]+$/i.test(url) ? url : null;
+    }));
+    loadLogo(id);
     request('POST', 'rpc/get_mosque_news', keys, got('news', function (r) { return r; }));
     request('POST', 'rpc/get_mosque_tarawih', { p_mosque_keys: [id], p_hijri_year: h ? h.year : 1448 },
       got('tarawih', function (r) { return r[0] ? { year: h.year, time: E.hhmm(r[0].start_time) } : null; }));
+  }
+
+  /** Logo envoyé par la mosquée (page logo.html) : relu au plus toutes les 6 heures, gardé par la télé. */
+  var logo = null, logoAt = 0, logoFor = null;
+  function loadLogo(id) {
+    if (logoFor !== id) {
+      logoFor = id;
+      logo = read(STORE + '-logo-' + id);
+      logoAt = 0;
+      showLogo();
+    }
+    if (Date.now() - logoAt < 6 * 3600000) return;
+    logoAt = Date.now();
+    request('POST', 'rpc/get_mosque_logo', { p_mosque_key: id }, function (r) {
+      if (!Array.isArray(r) || logoFor !== id) return;
+      var image = r[0] && r[0].image;
+      logo = typeof image === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(image) ? image : null;
+      write(STORE + '-logo-' + id, logo);
+      showLogo();
+    });
+  }
+  function showLogo() {
+    $('logo').hidden = !logo;
+    if (logo) $('logo').src = logo;
+    $('who').className = 'who' + (logo ? ' has' : '');
+    fitName();
   }
 
   // --- Affichage ---------------------------------------------------------------------------------------
@@ -240,14 +276,22 @@
     $('city').textContent = data.mosque.city || '';
     document.title = data.mosque.name + ' – Qamat';
     $('qrText').textContent = t.qr;
-    var qr = window.qrcode(0, 'M');
-    qr.addData(SITE + '/?id=' + encodeURIComponent(data.mosque.id));
-    qr.make();
-    $('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    drawQr($('qr'), SITE + '/?id=' + encodeURIComponent(data.mosque.id));
+    $('give').hidden = !data.donation;
+    $('foot').className = 'foot' + (data.donation ? ' both' : '');
+    $('giveText').textContent = t.donate;
+    if (data.donation) drawQr($('giveQr'), data.donation);
     $('tag').hidden = isNaN(demo);
     $('tag').textContent = t.demo;
     layout();
     renderNews();
+  }
+
+  function drawQr(box, text) {
+    var qr = window.qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
   }
 
   /** Place de l'écran en rem : couché, ou en hauteur (totem). */
@@ -486,25 +530,39 @@
   function renderNews() {
     var box = $('news');
     clear(box);
-    var list = (data.news || []).filter(function (n) { return n && n.title; });
-    if (!online) {
-      box.className = 'news quiet';
-      box.textContent = T().offline;
-      return;
+    var slides = [], t = T(), iso = E.wall(now(), zone).iso;
+    (data.news || []).forEach(function (n) {
+      if (!n || !n.title) return;
+      var when = n.event_date ? longDate(n.event_date, t) + (E.hhmm(n.event_time) ? ' ' + clock(E.hhmm(n.event_time)) : '') + ' · ' : '';
+      slides.push({ title: when + n.title, text: n.body ? (n.body.length > 130 ? n.body.slice(0, 127) + '…' : n.body) : '', dir: 'auto' });
+    });
+    // Les dix dernières nuits, comme la carte Ramadan de l'app.
+    if (fast && fast.period.day >= 20 && !(fast.tomorrow && !fast.imsak)) {
+      slides.push({ title: AR.lastTen, text: opt.l === 'ar' ? '' : t.lastTen, dir: 'auto' });
     }
-    if (list.length) {
-      var n = list[newsAt % list.length];
-      box.className = 'news';
-      box.dir = 'auto';
-      var when = n.event_date ? longDate(n.event_date, T()) + (E.hhmm(n.event_time) ? ' ' + clock(E.hhmm(n.event_time)) : '') + ' · ' : '';
-      box.appendChild(el('b', null, when + n.title));
-      if (n.body) box.appendChild(document.createTextNode(n.body.length > 130 ? n.body.slice(0, 127) + '…' : n.body));
-      return;
-    }
-    box.className = 'news quiet';
-    var day = E.dayTimes(data, E.wall(now(), zone).iso, zone);
+    // Le hadith du jour : l'arabe, puis la traduction, chacun assez grand pour être lu de loin.
+    var h = H.of(iso, !!(fast && fast.period.day)), book = h[0] === 'b' ? 'bukhari' : 'muslim';
+    slides.push({ title: AR.hadith + ' · ' + AR[book] + ' ' + h[1], text: h[2], dir: 'rtl', lang: 'ar', cls: ' hadith' });
+    if (opt.l !== 'ar') slides.push({ title: t.hadith + ' · ' + t[book] + ' ' + h[1], text: h[opt.l === 'en' ? 4 : 3], dir: 'ltr', cls: ' hadith' });
+    var day = E.dayTimes(data, iso, zone);
     var any = E.KEYS.some(function (k) { return day.iqama[k]; });
-    box.textContent = !any ? T().none : day.since ? T().since.replace('{d}', longDate(day.since, T())) : '';
+    var info = !any ? t.none : day.since ? t.since.replace('{d}', longDate(day.since, t)) : '';
+    if (info) slides.push({ text: info, dir: 'auto', cls: ' quiet' });
+    if (!online) slides.unshift({ text: t.offline, dir: 'auto', cls: ' quiet' });
+
+    var x = slides[newsAt % slides.length];
+    box.className = 'news' + (x.cls || '');
+    box.dir = x.dir;
+    box.lang = x.lang || opt.l;
+    if (x.title) box.appendChild(el('b', null, x.title));
+    if (x.text) box.appendChild(el('div', 'txt', x.text));
+    fitNews();
+  }
+  /** Texte long : l'écriture diminue jusqu'à tenir dans le bandeau. */
+  function fitNews() {
+    var box = $('news');
+    box.style.fontSize = '';
+    for (var size = 1.9; box.scrollHeight > box.clientHeight + 1 && size >= 1.1; size -= 0.1) box.style.fontSize = size.toFixed(1) + 'rem';
   }
 
   /**

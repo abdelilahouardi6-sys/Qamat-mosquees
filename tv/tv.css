@@ -15,6 +15,8 @@ body.idle{cursor:none}
 #screen{position:fixed;left:50%;top:50%;width:100rem;height:56.25rem;margin:-28.125rem 0 0 -50rem;text-shadow:0 .08rem .5rem rgba(4,10,28,.55)}
 .who{position:absolute;left:2.6rem;top:1.7rem;width:35rem}
 #name{font-size:3.1rem;font-weight:700;line-height:1.15;max-height:7.2rem;overflow:hidden}
+#logo{position:absolute;left:0;top:0;width:5.7rem;height:5.7rem;padding:.35rem;border-radius:.9rem;background:#fff;object-fit:contain}
+.who.has #name,.who.has #city{margin-left:6.9rem}
 #city{font-size:1.7rem;margin-top:.2rem}
 .dates{position:absolute;right:2.4rem;top:1.7rem;text-align:right;white-space:nowrap;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
 #moon{width:5rem;height:5rem;margin-left:1rem}
@@ -84,18 +86,23 @@ body.idle{cursor:none}
 .foot{position:absolute;left:0;right:0;bottom:0;height:5.7rem;padding:0 2.6rem;text-shadow:none;
   display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
 .foot:before{content:"";position:absolute;left:-60rem;right:-60rem;top:0;bottom:-60rem;background:#071224}
-.foot>div{position:relative}
+.foot>div{position:relative;z-index:1}
 .extra{white-space:nowrap}
 .extra .item{display:inline-block;margin-right:2.6rem}
 .extra .k{font-size:1.45rem;color:#B9C8DB}
 .extra .v{font-size:2.5rem;font-weight:700;direction:ltr;line-height:1.05}
-.news{-webkit-flex:1;flex:1;padding:0 2rem;text-align:center;font-size:1.6rem;color:#E4EBF4;max-height:5.6rem;overflow:hidden}
-.news b{display:block;color:#F8DC8C;font-size:2rem}
+.news{-webkit-flex:1;flex:1;padding:0 2rem;text-align:center;font-size:1.6rem;color:#E4EBF4;height:5.5rem;overflow:hidden;
+  display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
+.news b{display:block;color:#F8DC8C;font-size:1.25em}
 .news.quiet{font-size:1.45rem;color:#B9C8DB}
+.news.hadith{font-size:1.9rem}
+.news.hadith b{font-size:1.25rem;margin-bottom:.15rem}
+.news.hadith .txt{line-height:1.12}
+.news.hadith[lang=ar] .txt{line-height:1.4}
 .qr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
 .qr span{font-size:1.4rem;color:#B9C8DB;width:11rem;text-align:right;margin-right:1rem}
-#qr{width:5.2rem;height:5.2rem;background:#fff;border-radius:.4rem;padding:.35rem;-webkit-flex-shrink:0;flex-shrink:0}
-#qr svg{width:100%;height:100%;display:block}
+#foot .code{width:5.2rem;height:5.2rem;background:#fff;border-radius:.4rem;padding:.35rem;-webkit-flex-shrink:0;flex-shrink:0}
+#foot .code svg{width:100%;height:100%;display:block}
 
 #prayer{position:fixed;left:0;top:0;right:0;bottom:0;background:#03070F;text-align:center;
   display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
@@ -129,15 +136,23 @@ body.idle{cursor:none}
 .portrait .big{font-size:14rem}
 .portrait #sec{display:none}
 .portrait #facade{top:58rem;height:42rem}
-.portrait .arch{top:69rem;width:10rem;margin-left:-5rem}
+.portrait .arch{top:67.2rem;width:10rem;margin-left:-5rem}
 .portrait .arch .ar{font-size:2.3rem}
 .portrait .arch .la{font-size:1.7rem}
 .portrait .arch .adh{display:block;font-size:2.1rem;line-height:1.2;margin:.7rem 0}
 .portrait .arch .adh span{display:block;font-size:1.25rem;opacity:.8}
 .portrait .arch .iq,.portrait .arch .iq.two,.portrait .arch .iq.three{font-size:3.4rem;line-height:1.1;white-space:normal}
-.portrait .foot{height:9rem}
-.portrait .qr span{display:none}
-.portrait #qr{width:7rem;height:7rem}
+.both .qr{margin-left:1.4rem}
+.both .qr span{width:8.2rem;font-size:1.25rem}
+/* En hauteur, le texte (annonce, hadith) prend toute la largeur au-dessus du reste. */
+.portrait .foot{height:14.5rem;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-content:center;align-content:center}
+.portrait .news{-webkit-order:-1;order:-1;-webkit-flex:0 0 100%;flex:0 0 100%;height:6rem;padding:0;margin-bottom:.4rem}
+.portrait .extra{-webkit-flex:1;flex:1}
+.portrait .who.has #name,.portrait .who.has #city{margin:0 7rem}
+.portrait #logo{left:2rem;top:2rem}
+.portrait #qrText{display:none}
+.portrait #giveText{width:7rem}
+.portrait #foot .code{width:7rem;height:7rem}
 .portrait #prayerAr{font-size:5rem}
 .portrait #prayerQuiet{font-size:1.8rem}
 
@@ -153,6 +168,11 @@ body.idle{cursor:none}
 .rtl #night .ar{font-size:1.7rem}
 .rtl.portrait .who,.rtl.portrait .dates{text-align:center}
 .rtl .count .big,.rtl .under b{direction:rtl}
+.rtl #logo{left:auto;right:0}
+.rtl .who.has #name,.rtl .who.has #city{margin:0 6.9rem 0 0}
+.rtl.portrait #logo{right:2rem}
+.rtl.portrait .who.has #name,.rtl.portrait .who.has #city{margin:0 7rem}
+.rtl .both .qr{margin:0 1.4rem 0 0}
 .rtl .foot{direction:rtl}
 .rtl .extra .item{margin:0 0 0 2.6rem}
 .rtl .qr span{text-align:left;margin:0 0 0 1rem}

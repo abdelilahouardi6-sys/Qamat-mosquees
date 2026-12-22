@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- À chaque publication, changer le numéro partout dans ce fichier : les écrans ouverts se mettent à jour seuls. -->
-<html lang="fr" data-version="6">
+<html lang="fr" data-version="7">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,13 +8,13 @@
 <meta name="description" content="Écran télé pour la salle de prière : heure, adhan, iqama et compte à rebours de la mosquée.">
 <meta name="theme-color" content="#071224">
 <link rel="icon" type="image/png" href="icone.png">
-<link rel="stylesheet" href="tv.css?v=6">
+<link rel="stylesheet" href="tv.css?v=7">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <div id="screen" hidden>
-  <div class="who"><div id="name"></div><div id="city"></div><div id="night" hidden></div></div>
+  <div class="who" id="who"><img id="logo" alt="" hidden><div id="name"></div><div id="city"></div><div id="night" hidden></div></div>
   <div class="dates"><div class="lines"><div id="hijri"></div><div id="greg"></div></div><canvas id="moon"></canvas></div>
   <div id="white" hidden><div class="w1" id="white1"></div><div class="w2" id="white2"></div><div class="w3" id="white3"></div></div>
   <div id="fast" hidden></div>
@@ -25,10 +25,11 @@
   </div>
   <div id="facade"></div>
   <div id="arches"></div>
-  <div class="foot">
+  <div class="foot" id="foot">
     <div class="extra" id="extra"></div>
     <div class="news" id="news"></div>
-    <div class="qr"><span id="qrText"></span><div id="qr"></div></div>
+    <div class="qr" id="give" hidden><span id="giveText"></span><div class="code" id="giveQr"></div></div>
+    <div class="qr"><span id="qrText"></span><div class="code" id="qr"></div></div>
   </div>
 </div>
 
@@ -54,11 +55,12 @@
   <div id="pickList"></div>
 </div>
 
-<script src="lib/adhan.js?v=6"></script>
-<script src="lib/tz-lookup.js?v=6"></script>
-<script src="../qrcode.js?v=6"></script>
-<script src="engine.js?v=6"></script>
-<script src="sky.js?v=6"></script>
-<script src="tv.js?v=6"></script>
+<script src="lib/adhan.js?v=7"></script>
+<script src="lib/tz-lookup.js?v=7"></script>
+<script src="../qrcode.js?v=7"></script>
+<script src="engine.js?v=7"></script>
+<script src="sky.js?v=7"></script>
+<script src="hadiths.js?v=7"></script>
+<script src="tv.js?v=7"></script>
 </body>
 </html>
