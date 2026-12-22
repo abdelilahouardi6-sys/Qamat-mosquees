@@ -1,5 +1,5 @@
 /* Garde une copie de l'écran télé pour qu'il s'ouvre sans Internet. Toujours le réseau d'abord. */
-var CACHE = 'qamat-tv-4';
+var CACHE = 'qamat-tv-5';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {

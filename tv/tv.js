@@ -14,6 +14,7 @@
   var REFRESH_MS = 5 * 60000;
 
   var AR = {
+    middle: 'منتصف الليل', lastThird: 'الثلث الأخير من الليل',
     fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumua: 'الجمعة',
     adhan: 'الأذان', adhanOf: 'أذان', iqamaOf: 'إقامة', h: 'س', min: 'د', s: 'ث', before: 'قبل إقامة {p} · الساعة', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
     nowAdhan: 'حان وقت الصلاة',
@@ -28,6 +29,7 @@
     retry: 'إعادة المحاولة', missing: 'المسجد غير موجود', demo: 'عرض تجريبي',
   };
   var FR = {
+    middle: 'Milieu de la nuit', lastThird: 'Dernier tiers',
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
     adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', h: 'h', min: 'min', s: 's', before: 'avant l’iqama {p} · il est', iqama: 'Iqama', sunrise: 'Lever', tarawih: 'Tarawih',
     nowAdhan: 'C’est l’heure de la prière',
@@ -41,6 +43,7 @@
     retry: 'Réessayer', missing: 'Mosquée introuvable', demo: 'Démonstration',
   };
   var EN = {
+    middle: 'Middle of the night', lastThird: 'Last third',
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
     adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', h: 'h', min: 'min', s: 's', before: 'until {p} iqama · it is', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
     nowAdhan: 'It is time to pray',
@@ -330,6 +333,20 @@
       else c.appendChild(el('div', 'iq' + (d.iqama[k] ? '' : ' no'), d.iqama[k] ? clock(d.iqama[k]) : '–'));
       c.appendChild(el('div', 'lbl', on && st.tomorrow ? t.tomorrow : jum ? '' : t.iqama));
       arches.appendChild(c);
+    });
+
+    // Heures de la nuit : jusqu'au Fajr, celles de la nuit en cours ; ensuite, celles de la nuit qui vient.
+    var hours = E.nightTimes(ms < E.instant(w.iso, E.dayTimes(data, w.iso, zone).adhan.fajr, zone) ? E.dayTimes(data, E.addDays(w.iso, -1), zone) : E.dayTimes(data, w.iso, zone), zone);
+    var nightBox = $('night');
+    clear(nightBox);
+    nightBox.hidden = !hours;
+    ['middle', 'lastThird'].forEach(function (k) {
+      if (!hours) return;
+      var d = el('div', 'part');
+      d.appendChild(ar('div', 'ar', AR[k]));
+      if (!rtl) d.appendChild(el('div', 'la', t[k]));
+      d.appendChild(el('div', 't', clock(hours[k])));
+      nightBox.appendChild(d);
     });
 
     var extra = $('extra');

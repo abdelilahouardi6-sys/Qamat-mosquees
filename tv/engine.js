@@ -342,8 +342,25 @@
     };
   }
 
+  /**
+   * Milieu de la nuit et début du dernier tiers, pour la nuit qui commence le soir du jour donné.
+   * Même règle que l'app (PrayerBoard.tsx, nightTimes) : du Maghrib au Fajr suivant, dont la durée est comptée avec
+   * le Fajr du jour (une minute d'écart au plus). L'heure affichée suit le changement d'heure s'il tombe cette nuit-là.
+   */
+  function nightTimes(day, zone) {
+    if (minutes(day.adhan.maghrib) < 720) return null; // Soleil couché après minuit, près des pôles.
+    var from = instant(day.iso, day.adhan.maghrib, zone);
+    var length = (minutes(day.adhan.fajr) + 1440 - minutes(day.adhan.maghrib)) * MIN;
+    if (length <= 0 || length >= 1440 * MIN) return null;
+    var at = function (part) {
+      var w = wall(Math.round((from + length * part) / MIN) * MIN, zone);
+      return pad2(w.h) + ':' + pad2(w.m);
+    };
+    return { middle: at(1 / 2), lastThird: at(2 / 3) };
+  }
+
   return {
-    whiteDays: whiteDays, KEYS: KEYS, zoneOf: zoneOf, wall: wall, instant: instant, addDays: addDays, weekday: weekday,
+    nightTimes: nightTimes, whiteDays: whiteDays, KEYS: KEYS, zoneOf: zoneOf, wall: wall, instant: instant, addDays: addDays, weekday: weekday,
     dayTimes: dayTimes, status: status, hijri: hijri, hhmm: hhmm, pad2: pad2,
   };
 });

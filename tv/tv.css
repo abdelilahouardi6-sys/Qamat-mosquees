@@ -28,6 +28,14 @@ body.idle{cursor:none}
 #white .w2:first-letter{text-transform:uppercase}
 #white .w3{font-size:1.4rem;color:#D5DFEB}
 
+/* Milieu de la nuit et dernier tiers, sous le nom de la mosquée */
+#night{display:inline-block;margin-top:.8rem;padding:.5rem .4rem .5rem;border:.14rem solid rgba(213,223,235,.55);border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
+#night .part{display:inline-block;vertical-align:top;padding:0 1rem;text-align:center}
+#night .part+.part{border-left:.1rem solid rgba(213,223,235,.35)}
+#night .ar{font-size:1.45rem;font-weight:700;color:#F8DC8C}
+#night .la{font-size:1.4rem;color:#D5DFEB}
+#night .t{font-size:2.5rem;font-weight:700;line-height:1.1;direction:ltr}
+
 /* Sur le chemin du soleil : l'adhan de chaque prière */
 .mark{position:absolute;width:12rem;margin-left:-6rem;text-align:center;white-space:nowrap;line-height:1.05}
 .mark .n{font-size:1.7rem}
@@ -96,6 +104,8 @@ body.idle{cursor:none}
 .portrait #marks{display:none}
 .portrait #white{position:static;width:34rem;margin:.6rem auto 0;padding:.2rem 1rem .3rem}
 .portrait #white .w2,.portrait #white .w3{display:inline-block;margin:0 .4rem;font-size:1.35rem}
+/* Sous l'arc du soleil */
+.portrait #night{position:absolute;left:50%;top:47.3rem;margin:0;-webkit-transform:translateX(-50%);transform:translateX(-50%)}
 .portrait .center{top:21rem}
 .portrait .big{font-size:14rem}
 .portrait #sec{display:none}
@@ -117,6 +127,9 @@ body.idle{cursor:none}
 .rtl .dates{right:auto;left:2.4rem;-webkit-flex-direction:row-reverse;flex-direction:row-reverse}
 .rtl #moon{margin:0 1rem 0 0}
 .rtl #white{right:auto;left:2.4rem}
+.rtl #night{direction:rtl}
+.rtl #night .part+.part{border-left:0;border-right:.1rem solid rgba(213,223,235,.35)}
+.rtl #night .ar{font-size:1.7rem}
 .rtl.portrait .who,.rtl.portrait .dates{text-align:center}
 .rtl .count .big,.rtl .under b{direction:rtl}
 .rtl .foot{direction:rtl}
