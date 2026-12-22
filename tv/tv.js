@@ -3,6 +3,7 @@
   'use strict';
 
   var E = window.QamatEngine;
+  var S = window.QamatSky;
   // Mêmes valeurs que ../config.js, qui utilise une syntaxe trop récente pour les anciennes télés.
   // La clé « publishable » est publique : elle ne permet que de lire.
   var API = 'https://qckjmohrdlnxbyfufxwf.supabase.co/rest/v1/';
@@ -14,9 +15,9 @@
 
   var AR = {
     fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumua: 'الجمعة',
-    adhan: 'الأذان', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
-    toAdhan: 'الأذان بعد', toIqama: 'الإقامة بعد', toJumua: 'الجمعة بعد', nowAdhan: 'حان وقت الصلاة',
-    prayer: 'أقيمت الصلاة', quiet: 'يرجى إغلاق الهواتف', tomorrow: 'غدًا',
+    adhan: 'الأذان', adhanOf: 'أذان', before: 'قبل إقامة {p} · الساعة', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
+    nowAdhan: 'حان وقت الصلاة',
+    prayer: 'أقيمت الصلاة', quiet: 'يرجى إغلاق الهواتف', rows: 'سوّوا صفوفكم', tomorrow: 'غدًا',
     days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
     months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
     hijri: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
@@ -28,9 +29,9 @@
   };
   var FR = {
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
-    adhan: 'Adhan', iqama: 'Iqama', sunrise: 'Lever du soleil', tarawih: 'Tarawih',
-    toAdhan: 'Adhan dans', toIqama: 'Iqama dans', toJumua: 'Jumu’a dans', nowAdhan: 'C’est l’heure de la prière',
-    prayer: 'Prière en cours', quiet: 'Merci d’éteindre vos téléphones', tomorrow: 'demain',
+    adhan: 'Adhan', adhanOf: 'Adhan', before: 'avant l’iqama {p} · il est', iqama: 'Iqama', sunrise: 'Lever', tarawih: 'Tarawih',
+    nowAdhan: 'C’est l’heure de la prière',
+    prayer: 'Prière en cours', quiet: 'Merci d’éteindre vos téléphones', rows: 'Alignez les rangs', tomorrow: 'demain',
     days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
     months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
     since: 'Iqama publiées par la mosquée, en vigueur depuis le {d}', none: 'La mosquée n’a pas encore publié ses iqama', offline: 'Hors ligne : derniers horaires connus',
@@ -41,9 +42,9 @@
   };
   var EN = {
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
-    adhan: 'Adhan', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
-    toAdhan: 'Adhan in', toIqama: 'Iqama in', toJumua: 'Jumu’a in', nowAdhan: 'It is time to pray',
-    prayer: 'Prayer in progress', quiet: 'Please turn off your phones', tomorrow: 'tomorrow',
+    adhan: 'Adhan', adhanOf: 'Adhan', before: 'until {p} iqama · it is', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
+    nowAdhan: 'It is time to pray',
+    prayer: 'Prayer in progress', quiet: 'Please turn off your phones', rows: 'Straighten the rows', tomorrow: 'tomorrow',
     days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     since: 'Iqama times published by the mosque, in effect since {d}', none: 'The mosque has not published its iqama times yet', offline: 'Offline: last known times',
@@ -164,7 +165,11 @@
         if (online && !out.mosque) { showPicker(T().missing); return; }
         if (!online) {
           if (data) renderNews();
-          else setTimeout(refresh, 15000);
+          else {
+            // Rien à montrer : lien erroné ou pas d'Internet. On propose la liste et on réessaie.
+            if ($('picker').hidden) showPicker(T().loadErr);
+            setTimeout(refresh, 15000);
+          }
           return;
         }
         ['approved', 'news', 'tarawih'].forEach(function (k) {
@@ -193,21 +198,24 @@
     if (shown[id] !== text) { shown[id] = text; $(id).textContent = text; }
   }
 
+  var unit = 10;
   function layout() {
     var w = window.innerWidth, h = window.innerHeight, tall = h > w;
-    var unit = tall ? Math.min(w / 56.25, h / 100) : Math.min(w / 100, h / 56.25);
+    unit = tall ? Math.min(w / 56.25, h / 100) : Math.min(w / 100, h / 56.25);
     document.documentElement.style.fontSize = unit + 'px';
     document.body.className = (tall ? 'portrait ' : '') + (Math.min(w, h) < 500 ? 'small ' : '') + (opt.l === 'ar' ? 'rtl ' : '') +
       (/idle/.test(document.body.className) ? 'idle' : '');
     fitName();
+    minute = ''; // redessine le ciel à la bonne taille
   }
 
   function fitName() {
     var n = $('name');
     if (!n.clientWidth) return;
-    for (var size = 3.5; size >= 1.8; size -= 0.1) {
+    // Sur deux lignes au plus, en réduisant l'écriture si le nom est très long.
+    for (var size = 3.1; size >= 1.7; size -= 0.1) {
       n.style.fontSize = size + 'rem';
-      if (n.scrollWidth <= n.clientWidth) break;
+      if (n.scrollHeight <= size * 1.15 * 2 * unit + 2) break;
     }
   }
 
@@ -215,6 +223,7 @@
     var t = T();
     document.documentElement.lang = opt.l;
     $('picker').hidden = true;
+    minute = '';
     $('screen').hidden = false;
     $('name').textContent = data.mosque.name;
     $('name').dir = 'auto';
@@ -231,38 +240,96 @@
     renderNews();
   }
 
-  /** Cartes des prières et bas de l'écran : redessinés seulement quand la situation change. */
-  function renderBoard(st, w) {
-    var t = T();
+  /** Place de l'écran en rem : couché, ou en hauteur (totem). */
+  function shape() {
+    var tall = window.innerHeight > window.innerWidth;
+    return tall
+      ? { tall: true, W: 56.25, H: 100, top: 38, horizon: 51, under: 5, facade: { W: 56.25, H: 42, half: 4.7, head: 6, base: 33.2, first: 5.9, step: 11.1 } }
+      : { tall: false, W: 100, H: 56.25, top: 10.6, horizon: 27, under: 3.4, facade: { W: 100, H: 24.65, half: 7.3, head: 4.4, base: 18.95, first: 10.4, step: 19.8 } };
+  }
+
+  /** Le ciel, la façade et les textes : redessinés une fois par minute ou quand la situation change. */
+  function renderBoard(st, w, ms) {
+    var t = T(), rtl = opt.l === 'ar';
     var today = E.dayTimes(data, w.iso, zone);
     // L'Isha d'hier peut finir après minuit : on garde alors le tableau d'hier jusqu'à la fin de la prière.
     if (st.iso < w.iso) today = st.day;
-    var cards = $('cards');
-    clear(cards);
-    E.KEYS.forEach(function (k) {
-      var jum = k === 'dhuhr' && today.friday && today.jumua.length > 0;
-      var on = st.key === k || (jum && st.key === 'jumua');
-      // Après l'Isha, la carte en or annonce la prière de demain, avec ses heures de demain.
+    var g = shape(), f = g.facade;
+    g.u = unit;
+    g.rtl = rtl;
+
+    // Le ciel, d'une heure avant Fajr à une heure après Isha
+    function moment(hhmm) { return E.instant(today.iso, hhmm, zone); }
+    var ishaAt = moment(today.adhan.isha);
+    if (ishaAt < moment(today.adhan.maghrib)) ishaAt += 86400000;
+    var fajrAt = moment(today.adhan.fajr);
+    var margin = (ishaAt - fajrAt) * (g.tall ? 0.06 : 0.088);
+    var axis = { from: fajrAt - margin, to: ishaAt + margin };
+    var marks = E.KEYS.map(function (k) {
+      return { key: k, at: k === 'isha' ? ishaAt : moment(today.adhan[k]), time: today.adhan[k], on: !st.tomorrow && (st.key === k || (k === 'dhuhr' && st.key === 'jumua')) };
+    });
+    marks.push({ key: 'sunrise', at: moment(today.sunrise), time: today.sunrise, small: true });
+    var canvas = $('sky');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var sky = S.drawSky(canvas, g, axis, data.mosque, ms, marks);
+
+    var box = $('marks');
+    clear(box);
+    var placed = marks.map(function (m) { 
+      // Le texte s'écarte un peu du chemin : vers la gauche le matin, vers la droite l'après-midi.
+      var aside = m.small ? -1.8 : m.key === 'asr' || m.key === 'maghrib' ? 1.4 : 0;
+      return { m: m, x: sky.geo.x(m.at) + (rtl ? -aside : aside), y: sky.geo.y(m.at) };
+    });
+    // Isha et Maghrib proches (été) : on écarte les textes, pas les points.
+    placed.sort(function (a, b) { return a.x - b.x; });
+    for (var i = placed.length - 1; i >= 0; i--) {
+      var far = i === placed.length - 1 ? g.W - 0.5 - 4 : placed[i + 1].x - 8.2;
+      if (placed[i].x > far) placed[i].x = far;
+    }
+    for (i = 0; i < placed.length; i++) {
+      var near = i ? placed[i - 1].x + 8.2 : 4.5;
+      if (placed[i].x < near) placed[i].x = near;
+    }
+    placed.forEach(function (q) {
+      var m = q.m;
+      var d = el('div', 'mark' + (m.on ? ' on' : '') + (m.small ? ' small' : ''));
+      d.appendChild(el('div', 'n', (m.small ? '' : t.adhanOf + ' ') + t[m.key === 'dhuhr' && today.friday && today.jumua.length ? 'jumua' : m.key]));
+      d.appendChild(el('div', 't', clock(m.time)));
+      d.style.left = q.x + 'rem';
+      d.style.top = (q.y - (m.small ? 4.6 : 6)) + 'rem';
+      box.appendChild(d);
+    });
+
+    // La façade : une arche par prière
+    f.centers = E.KEYS.map(function (k, n) { var x = f.first + n * f.step; return rtl ? f.W - x : x; });
+    var lit = st.key === 'jumua' ? 1 : E.KEYS.indexOf(st.key);
+    var past = E.KEYS.map(function (k, n) { return st.tomorrow ? n !== lit : n < lit; });
+    ring = st.phase === 'iqama' && st.key !== 'jumua' ? { from: E.instant(st.iso, st.day.adhan[st.key], zone), to: st.target } : null;
+    $('facade').innerHTML = S.facade(f, sky.wall, lit, ring ? 0 : null, past);
+    if (ring && $('ring').getTotalLength) {
+      ring.length = $('ring').getTotalLength();
+      $('ring').style.strokeDasharray = ring.length;
+    } else ring = null;
+    var arches = $('arches');
+    clear(arches);
+    E.KEYS.forEach(function (k, n) {
+      var on = n === lit;
+      // Après l'Isha, l'arche allumée annonce la prière de demain, avec ses heures de demain.
       var d = on && st.tomorrow ? st.day : today;
-      if (on && st.tomorrow) jum = st.key === 'jumua';
-      var c = el('div', 'card' + (on ? ' on' : ''));
-      var soon = on && st.tomorrow;
-      c.appendChild(ar('div', 'ar', AR[jum ? 'jumua' : k] + (soon && opt.l === 'ar' ? ' ' + AR.tomorrow : '')));
-      c.appendChild(el('div', 'la', t[jum ? 'jumua' : k] + (soon ? ' ' + t.tomorrow : '')));
-      var a = el('div', 'adh');
-      a.appendChild(document.createTextNode(t.adhan));
-      a.appendChild(el('b', null, clock(d.adhan[k])));
+      var jum = k === 'dhuhr' && d.friday && d.jumua.length > 0;
+      var name = jum ? 'jumua' : k;
+      var c = el('div', 'arch' + (on ? ' on' : past[n] ? ' past' : ''));
+      c.style.left = f.centers[n] + 'rem';
+      c.appendChild(ar('div', 'ar', AR[name]));
+      c.appendChild(el('div', 'la', t[name]));
+      var a = el('div', 'adh', clock(d.adhan[k]));
+      a.insertBefore(el('span', null, t.adhan), a.firstChild);
       c.appendChild(a);
-      var lbl = el('div', 'lbl');
-      if (opt.l !== 'ar') {
-        lbl.appendChild(el('span', null, AR[jum ? 'jumua' : 'iqama']));
-        lbl.appendChild(el('span', 'sep', ' · '));
-      }
-      lbl.appendChild(el('span', null, t[jum ? 'jumua' : 'iqama']));
-      c.appendChild(lbl);
-      if (jum) c.appendChild(el('div', 'iq' + (d.jumua.length === 2 ? ' two' : d.jumua.length > 2 ? ' three' : ''), d.jumua.map(clock).join(' · ')));
+      if (jum) c.appendChild(el('div', 'iq' + (d.jumua.length === 2 ? ' two' : d.jumua.length > 2 ? ' three' : ''), d.jumua.map(clock).join(d.jumua.length === 2 && !g.tall ? ' · ' : ' ')));
       else c.appendChild(el('div', 'iq' + (d.iqama[k] ? '' : ' no'), d.iqama[k] ? clock(d.iqama[k]) : '–'));
-      cards.appendChild(c);
+      c.appendChild(el('div', 'lbl', on && st.tomorrow ? t.tomorrow : jum ? '' : t.iqama));
+      arches.appendChild(c);
     });
 
     var extra = $('extra');
@@ -273,7 +340,7 @@
       i.appendChild(el('div', 'v', value));
       extra.appendChild(i);
     }
-    item('sunrise', clock(today.sunrise));
+    if (g.tall) item('sunrise', clock(today.sunrise));
     if (!today.friday && today.jumua.length) item('jumua', today.jumua.map(clock).join(' · '));
     // Tarawih : dès la veille au soir du 1er Ramadan, et plus le dernier soir.
     var night = E.hijri(E.addDays(w.iso, 1), opt.hij);
@@ -283,25 +350,42 @@
     set('hijri', h ? h.day + ' ' + AR.hijri[h.month - 1] + ' ' + h.year : '');
     $('hijri').dir = 'rtl';
     $('hijri').style.textAlign = 'inherit';
-    set('greg', t.days[w.weekday] + (opt.l === 'ar' ? ' ' : opt.l === 'en' ? ', ' : ' ') + longDate(w.iso, t) + ' ' + w.iso.slice(0, 4));
+    set('greg', t.days[w.weekday] + (opt.l === 'en' ? ', ' : ' ') + longDate(w.iso, t) + ' ' + w.iso.slice(0, 4));
+    S.drawMoon($('moon'), ms, Math.round(5 * unit));
 
-    var name = st.key === 'jumua' && st.day.jumua.length > 1 ? ' ' + (st.index + 1) : '';
-    var label = both(st.key) + name;
-    $('next').className = 'next' + (st.phase === 'iqama' && st.key !== 'jumua' || st.phase === 'now' ? ' soon' : '');
-    set('nextWhat', both(st.phase === 'now' ? 'nowAdhan' : st.phase === 'adhan' ? 'toAdhan' : st.key === 'jumua' ? 'toJumua' : 'toIqama'));
-    set('nextName', label);
-    var iq = st.day.iqama[st.key];
-    var a = st.day.adhan[st.key === 'jumua' ? 'dhuhr' : st.key];
-    set('nextAt', st.key === 'jumua' ? clock(st.time) + (st.tomorrow ? ' ' + t.tomorrow : '')
-      : t.adhan + ' ' + clock(a) + (iq ? '  ·  ' + t.iqama + ' ' + clock(iq) : '') + (st.tomorrow ? '  ·  ' + t.tomorrow : ''));
-
+    $('center').className = 'center' + (ring || st.phase === 'now' ? ' soon' : '');
     $('prayer').hidden = st.phase !== 'prayer';
     if (st.phase === 'prayer') {
+      $('prayerArch').setAttribute('d', S.arch(20, 13, 31, 1));
       set('prayerAr', st.key === 'jumua' ? AR.jumua : AR.prayer);
-      set('prayerName', opt.l === 'ar' ? AR[st.key] : t[st.key] + ' · ' + t.prayer);
-      set('prayerQuiet', both('quiet'));
+      set('prayerName', rtl ? AR[st.key] : t[st.key] + ' · ' + t.prayer);
+      var quiet = $('prayerQuiet');
+      clear(quiet);
+      (st.key === 'jumua' ? ['quiet'] : ['rows', 'quiet']).forEach(function (k) { quiet.appendChild(el('div', null, both(k))); });
     }
   }
+
+  /** Grand texte du milieu : l'heure, ou le compte à rebours quand l'iqama approche. */
+  var ring = null;
+  function renderCenter(st, ms, hm, sec) {
+    var t = T(), key = st.key;
+    var name = (opt.l === 'ar' ? AR[key] : t[key]) + (key === 'jumua' && st.day.jumua.length > 1 ? ' ' + (st.index + 1) : '');
+    var left = countdown(st.target - ms);
+    var u = $('under'), soon = st.phase === 'iqama' && key !== 'jumua';
+    set('big', soon ? left : hm);
+    set('sec', soon ? '' : sec);
+    var line = [soon ? t.before.replace('{p}', name) + ' ' : st.phase === 'now' ? t.nowAdhan + ' ' : key === 'jumua' ? name + ' ' + inWord() + ' ' : t.adhanOf + ' ' + name + ' ' + inWord() + ' ',
+      soon ? hm : st.phase === 'now' ? clock(st.time) : left];
+    if (shown.under !== line.join('')) {
+      shown.under = line.join('');
+      clear(u);
+      u.dir = opt.l === 'ar' ? 'rtl' : 'ltr';
+      u.appendChild(document.createTextNode(line[0]));
+      u.appendChild(el('b', null, line[1]));
+    }
+    if (ring && $('ring')) $('ring').style.strokeDashoffset = ring.length * (1 - Math.max(0, Math.min(1, (ms - ring.from) / (ring.to - ring.from))));
+  }
+  function inWord() { return opt.l === 'ar' ? 'بعد' : opt.l === 'en' ? 'in' : 'dans'; }
 
   var newsAt = 0;
   function renderNews() {
@@ -343,14 +427,12 @@
     if (!state || ms >= state.target || minute !== w.iso + hm) {
       minute = w.iso + hm;
       state = E.status(data, ms, zone);
-      renderBoard(state, w);
+      renderBoard(state, w, ms);
       // Contre le marquage de la dalle : tout l'écran bouge de quelques pixels au fil des minutes.
       var p = [[0, 0], [2, 1], [3, -1], [1, -2], [-2, -1], [-3, 1]][w.m % 6];
       $('screen').style.transform = $('screen').style.webkitTransform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
     }
-    set('hm', hm);
-    set('sec', E.pad2(w.s));
-    set('nextCount', state.phase === 'now' ? clock(state.time) : countdown(state.target - ms));
+    renderCenter(state, ms, hm, E.pad2(w.s));
     if (state.phase === 'prayer') set('prayerClock', hm);
     // La nuit, la page se recharge pour prendre les nouveautés, seulement si Internet marche.
     if (w.h === 2 && w.m === 30 && online && Date.now() - started > 3600000) location.reload();
@@ -413,6 +495,7 @@
   function showPicker(message) {
     var t = T();
     $('screen').hidden = $('prayer').hidden = $('tag').hidden = true;
+    $('sky').width = 1; // efface le ciel
     $('picker').hidden = false;
     $('picker').dir = opt.l === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = opt.l;
