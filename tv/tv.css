@@ -22,11 +22,23 @@ body.idle{cursor:none}
 #greg{font-size:1.8rem;margin-top:.3rem}
 
 /* Jours blancs, sous la lune */
-#white{position:absolute;right:2.4rem;top:7.5rem;text-align:center;padding:.5rem 1.3rem .6rem;border:.14rem solid #FFE7A8;border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
-#white .w1{font-size:1.9rem;font-weight:700;color:#FFE7A8}
-#white .w2{font-size:1.6rem}
-#white .w2:first-letter{text-transform:uppercase}
-#white .w3{font-size:1.4rem;color:#D5DFEB}
+#white,#fast{position:absolute;right:2.4rem;top:7.5rem;text-align:center;padding:.5rem 1.3rem .6rem;border:.14rem solid #FFE7A8;border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
+#white .w1,#fast .w1{font-size:1.9rem;font-weight:700;color:#FFE7A8}
+#white .w2,#fast .w2{font-size:1.6rem}
+#white .w2:first-letter,#fast .w2:first-letter{text-transform:uppercase}
+#white .w3,#fast .w3{font-size:1.4rem;color:#D5DFEB}
+
+/* Ramadan, à la même place : jour du mois, imsak, iftar, tarawih */
+#fast{padding:.5rem .8rem .5rem}
+#fast .w2{font-size:1.45rem}
+#fast .parts{margin-top:.35rem;padding-top:.35rem;border-top:.1rem solid rgba(255,231,168,.35)}
+#fast .part{display:inline-block;vertical-align:top;padding:0 .8rem}
+#fast .ar{font-size:1.35rem;font-weight:700;color:#F8DC8C}
+#fast .la{font-size:1.3rem;color:#D5DFEB}
+#fast .t{font-size:2.3rem;font-weight:700;line-height:1.1;direction:ltr}
+#fast .t.after{font-size:1.5rem;line-height:2.53rem;direction:inherit}
+#fast.now{background:rgba(58,40,4,.86)}
+#fast .dua{font-size:1.75rem;font-weight:700;white-space:normal;width:22rem;line-height:1.6;margin:.2rem auto 0}
 
 /* Milieu de la nuit et dernier tiers, sous le nom de la mosquée */
 #night{display:inline-block;margin-top:.8rem;padding:.5rem .4rem .5rem;border:.14rem solid rgba(213,223,235,.55);border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
@@ -61,7 +73,7 @@ body.idle{cursor:none}
 .arch .ar{font-size:2.6rem;font-weight:700;color:#F8DC8C;line-height:1.25}
 .arch .la{font-size:1.9rem;font-weight:700}
 .arch .iq{font-size:5rem;font-weight:700;line-height:1.2;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
-.arch .iq.two{font-size:3rem;line-height:6rem}
+.arch .iq.two{font-size:2.55rem;line-height:6rem}
 .arch .iq.three{font-size:2.5rem;line-height:3rem;white-space:normal}
 .arch .iq.no{color:#8FA5C0}
 .arch .lbl{font-size:1.25rem;color:#B9C8DB}
@@ -106,6 +118,13 @@ body.idle{cursor:none}
 .portrait #white .w2,.portrait #white .w3{display:inline-block;margin:0 .4rem;font-size:1.35rem}
 /* Sous l'arc du soleil */
 .portrait #night{position:absolute;left:50%;top:47.3rem;margin:0;-webkit-transform:translateX(-50%);transform:translateX(-50%)}
+.portrait #fast{position:static;width:41rem;margin:.5rem auto 0;padding:.15rem 1rem .25rem}
+.portrait #fast .w1,.portrait #fast .w2,.portrait #fast .w3{display:inline-block;margin:0 .4rem;font-size:1.35rem}
+.portrait #fast .parts{margin:0;padding:0;border:0}
+.portrait #fast .ar{display:none}
+.portrait #fast .la,.portrait #fast .t,.portrait #fast .t.after{display:inline-block;margin:0 .25rem;line-height:1.3}
+.portrait #fast .t{font-size:1.9rem}
+.portrait #fast .dua{font-size:1.4rem;width:auto;white-space:nowrap;margin:0}
 .portrait .center{top:21rem}
 .portrait .big{font-size:14rem}
 .portrait #sec{display:none}
@@ -126,7 +145,9 @@ body.idle{cursor:none}
 .rtl .who{left:auto;right:2.6rem;text-align:right}
 .rtl .dates{right:auto;left:2.4rem;-webkit-flex-direction:row-reverse;flex-direction:row-reverse}
 .rtl #moon{margin:0 1rem 0 0}
-.rtl #white{right:auto;left:2.4rem}
+.rtl #white,.rtl #fast{right:auto;left:2.4rem}
+.rtl #fast{direction:rtl}
+.rtl.portrait #fast .ar{display:inline-block}
 .rtl #night{direction:rtl}
 .rtl #night .part+.part{border-left:0;border-right:.1rem solid rgba(213,223,235,.35)}
 .rtl #night .ar{font-size:1.7rem}

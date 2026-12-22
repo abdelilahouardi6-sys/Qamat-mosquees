@@ -359,8 +359,56 @@
     return { middle: at(1 / 2), lastThird: at(2 / 3) };
   }
 
+  /** Ramadan ce jour-là, ou bientôt (15 jours avant, comme la carte de l'app) : { year, day, days } ou { year, inDays, start }. */
+  function ramadan(iso, offset) {
+    var h = hijri(iso, offset);
+    if (!h) return null;
+    if (h.month === 9) {
+      var days = h.day;
+      while (hijri(addDays(iso, days - h.day + 1), offset).month === 9) days++;
+      return { year: h.year, day: h.day, days: days };
+    }
+    for (var i = 1; i <= 15; i++) {
+      var next = hijri(addDays(iso, i), offset);
+      if (next && next.month === 9) return { year: next.year, inDays: i, start: addDays(iso, i) };
+    }
+    return null;
+  }
+
+  /**
+   * Heures du jeûne à montrer maintenant, ou null hors Ramadan (règles de l'app, ramadan.ts et tarawih.ts) :
+   * imsak = Fajr moins `before` minutes, iftar = adhan du Maghrib. Dès le Maghrib, celles du lendemain.
+   * tarawih : le soir qui précède chaque jour de jeûne ; heure publiée, ou '' pour « après l'Isha ».
+   */
+  function fasting(data, now, zone, offset, before) {
+    var iso = wall(now, zone).iso;
+    var period = ramadan(iso, offset);
+    if (!period) return null;
+    var tomorrow = addDays(iso, 1);
+    var next = ramadan(tomorrow, offset);
+    var fastTomorrow = !!(next && next.day);
+    var today = dayTimes(data, iso, zone);
+    var sunset = instant(iso, today.adhan.maghrib, zone);
+    var after = now >= sunset;
+    var r = { period: period, tomorrow: after, imsak: null, iftar: null, tarawih: null, next: null, sunset: period.day ? sunset : null };
+    if (after ? fastTomorrow : period.day) {
+      var day = after ? dayTimes(data, tomorrow, zone) : today;
+      r.imsak = plus(day.adhan.fajr, -before);
+      r.iftar = day.adhan.maghrib;
+      var imsakAt = instant(day.iso, day.adhan.fajr, zone) - before * MIN;
+      r.next = now < imsakAt ? { kind: 'imsak', at: imsakAt } : { kind: 'iftar', at: instant(day.iso, r.iftar, zone) };
+    } else if (period.day) r.iftar = today.adhan.maghrib; // Soir du dernier jour.
+    if (fastTomorrow) {
+      var t = data.tarawih && data.tarawih.year === next.year && data.tarawih.time;
+      r.tarawih = t || '';
+      if (t) r.tarawihAt = instant(minutes(t) < 180 ? tomorrow : iso, t, zone);
+    }
+    r.night = after ? (fastTomorrow ? next.day : 0) : period.day || 0;
+    return r;
+  }
+
   return {
-    nightTimes: nightTimes, whiteDays: whiteDays, KEYS: KEYS, zoneOf: zoneOf, wall: wall, instant: instant, addDays: addDays, weekday: weekday,
+    ramadan: ramadan, fasting: fasting, nightTimes: nightTimes, whiteDays: whiteDays, KEYS: KEYS, zoneOf: zoneOf, wall: wall, instant: instant, addDays: addDays, weekday: weekday,
     dayTimes: dayTimes, status: status, hijri: hijri, hhmm: hhmm, pad2: pad2,
   };
 });

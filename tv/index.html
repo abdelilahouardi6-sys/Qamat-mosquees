@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- À chaque publication, changer le numéro partout dans ce fichier : les écrans ouverts se mettent à jour seuls. -->
-<html lang="fr" data-version="5">
+<html lang="fr" data-version="6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 <meta name="description" content="Écran télé pour la salle de prière : heure, adhan, iqama et compte à rebours de la mosquée.">
 <meta name="theme-color" content="#071224">
 <link rel="icon" type="image/png" href="icone.png">
-<link rel="stylesheet" href="tv.css?v=5">
+<link rel="stylesheet" href="tv.css?v=6">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -17,6 +17,7 @@
   <div class="who"><div id="name"></div><div id="city"></div><div id="night" hidden></div></div>
   <div class="dates"><div class="lines"><div id="hijri"></div><div id="greg"></div></div><canvas id="moon"></canvas></div>
   <div id="white" hidden><div class="w1" id="white1"></div><div class="w2" id="white2"></div><div class="w3" id="white3"></div></div>
+  <div id="fast" hidden></div>
   <div id="marks"></div>
   <div class="center" id="center">
     <div class="big"><span id="big"></span><span id="sec"></span></div>
@@ -53,11 +54,11 @@
   <div id="pickList"></div>
 </div>
 
-<script src="lib/adhan.js?v=5"></script>
-<script src="lib/tz-lookup.js?v=5"></script>
-<script src="../qrcode.js?v=5"></script>
-<script src="engine.js?v=5"></script>
-<script src="sky.js?v=5"></script>
-<script src="tv.js?v=5"></script>
+<script src="lib/adhan.js?v=6"></script>
+<script src="lib/tz-lookup.js?v=6"></script>
+<script src="../qrcode.js?v=6"></script>
+<script src="engine.js?v=6"></script>
+<script src="sky.js?v=6"></script>
+<script src="tv.js?v=6"></script>
 </body>
 </html>

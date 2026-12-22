@@ -14,6 +14,8 @@
   var REFRESH_MS = 5 * 60000;
 
   var AR = {
+    ramadan: 'رمضان', imsak: 'الإمساك', iftar: 'الإفطار', iftarNow: 'حان وقت الإفطار', afterIsha: 'بعد العشاء', dayOf: 'اليوم {a} من {b}', imsakRow: 'الإمساك قبل الفجر',
+    beforeIftar: 'قبل الإفطار · الساعة', firstDay: 'أول أيام الصيام: {d}', startsIn: 'بعد {n} يومًا', startsInFew: 'بعد {n} أيام', startsIn2: 'بعد يومين', lastTen: 'العشر الأواخر: تحرّوا ليلة القدر',
     middle: 'منتصف الليل', lastThird: 'الثلث الأخير من الليل',
     fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumua: 'الجمعة',
     adhan: 'الأذان', adhanOf: 'أذان', iqamaOf: 'إقامة', h: 'س', min: 'د', s: 'ث', before: 'قبل إقامة {p} · الساعة', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
@@ -29,6 +31,8 @@
     retry: 'إعادة المحاولة', missing: 'المسجد غير موجود', demo: 'عرض تجريبي',
   };
   var FR = {
+    ramadan: 'Ramadan', imsak: 'Imsak', iftar: 'Iftar', iftarNow: 'C’est l’heure de l’iftar', afterIsha: 'après Isha', dayOf: 'Jour {a} sur {b}', imsakRow: 'Imsak avant Fajr',
+    beforeIftar: 'avant l’iftar · il est', firstDay: 'Premier jour : {d}', startsIn: 'dans {n} jours', lastTen: 'Les dix dernières nuits : cherchez la Nuit du Destin',
     middle: 'Milieu de la nuit', lastThird: 'Dernier tiers',
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
     adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', h: 'h', min: 'min', s: 's', before: 'avant l’iqama {p} · il est', iqama: 'Iqama', sunrise: 'Lever', tarawih: 'Tarawih',
@@ -43,6 +47,8 @@
     retry: 'Réessayer', missing: 'Mosquée introuvable', demo: 'Démonstration',
   };
   var EN = {
+    ramadan: 'Ramadan', imsak: 'Imsak', iftar: 'Iftar', iftarNow: 'It is iftar time', afterIsha: 'after Isha', dayOf: 'Day {a} of {b}', imsakRow: 'Imsak before Fajr',
+    beforeIftar: 'until iftar · it is', firstDay: 'First day: {d}', startsIn: 'in {n} days', lastTen: 'The last ten nights: seek Laylat al-Qadr',
     middle: 'Middle of the night', lastThird: 'Last third',
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
     adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', h: 'h', min: 'min', s: 's', before: 'until {p} iqama · it is', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
@@ -93,6 +99,7 @@
     l: LANGS[param('l')] ? param('l') : LANGS[saved.l] ? saved.l : 'fr',
     h12: param('h') ? param('h') === '12' : !!saved.h12,
     hij: saved.hij === 1 || saved.hij === -1 ? saved.hij : 0,
+    imsak: [0, 5, 10, 15, 20].indexOf(saved.imsak) >= 0 ? saved.imsak : 10,
   };
   function save() { write(STORE, opt); }
   function T() { return LANGS[opt.l]; }
@@ -359,10 +366,6 @@
     }
     if (g.tall) item('sunrise', clock(today.sunrise));
     if (!today.friday && today.jumua.length) item('jumua', today.jumua.map(clock).join(' · '));
-    // Tarawih : dès la veille au soir du 1er Ramadan, et plus le dernier soir.
-    var night = E.hijri(E.addDays(w.iso, 1), opt.hij);
-    if (night && night.month === 9 && data.tarawih && data.tarawih.year === night.year && data.tarawih.time) item('tarawih', clock(data.tarawih.time));
-
     var h = E.hijri(w.iso, opt.hij);
     set('hijri', h ? h.day + ' ' + AR.hijri[h.month - 1] + ' ' + h.year : '');
     $('hijri').dir = 'rtl';
@@ -377,6 +380,8 @@
       var sameMonth = white.from.slice(0, 7) === white.to.slice(0, 7);
       set('white3', t.range.replace('{a}', sameMonth ? String(+white.from.slice(8)) : longDate(white.from, t)).replace('{b}', longDate(white.to, t)));
     }
+    fast = E.fasting(data, ms, zone, opt.hij, opt.imsak);
+    renderFast(st, ms, !!white);
     S.drawMoon($('moon'), ms, Math.round(5 * unit));
 
     $('prayer').hidden = st.phase !== 'prayer';
@@ -390,6 +395,53 @@
     }
   }
 
+  /** Encadré du Ramadan, à la place des jours blancs : jour du mois, imsak, iftar, tarawih. */
+  var fast = null;
+  var IFTAR_DUA = 'ذَهَبَ الظَّمأُ، وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللهُ';
+  function renderFast(st, ms, taken) {
+    var box = $('fast'), t = T(), rtl = opt.l === 'ar';
+    clear(box);
+    // Avant le Ramadan, les jours blancs de Chaabane passent d'abord.
+    box.hidden = !fast || taken;
+    if (box.hidden) return;
+    var p = fast.period;
+    // Au coucher du soleil : l'invocation de la rupture du jeûne.
+    if (fast.sunset && ms >= fast.sunset && ms < fast.sunset + 20 * 60000) {
+      box.className = 'now';
+      box.appendChild(ar('div', 'w1', AR.iftarNow));
+      if (!rtl) box.appendChild(el('div', 'w2', t.iftarNow));
+      box.appendChild(ar('div', 'dua', IFTAR_DUA));
+      return;
+    }
+    box.className = '';
+    box.appendChild(el('div', 'w1', both('ramadan')));
+    var line;
+    if (p.day) {
+      // Dès le Maghrib, les heures sont celles du lendemain : on le dit.
+      var ahead = fast.tomorrow && fast.imsak;
+      line = (ahead ? t.tomorrow + ' · ' : '') + t.dayOf.replace('{a}', p.day + (ahead ? 1 : 0)).replace('{b}', p.days);
+      // Quand le compte à rebours est déjà au milieu de l'écran, on ne le répète pas ici.
+      if (fast.next && fast.next.kind === 'iftar' && st.key !== 'maghrib') line += ' · ' + t.iftar + ' ' + inWord() + ' ' + inMinutes(fast.next.at - ms);
+    } else if (p.inDays === 1) line = t.tomorrow;
+    else line = (rtl && p.inDays === 2 ? t.startsIn2 : rtl && p.inDays <= 10 ? t.startsInFew : t.startsIn).replace('{n}', p.inDays);
+    box.appendChild(el('div', 'w2', line));
+    if (!p.day) box.appendChild(el('div', 'w3', t.firstDay.replace('{d}', t.days[E.weekday(p.start)] + ' ' + longDate(p.start, t))));
+    var parts = el('div', 'parts');
+    [['imsak', fast.imsak], ['iftar', fast.iftar], ['tarawih', fast.tarawih]].forEach(function (x) {
+      if (x[1] === null) return;
+      var d = el('div', 'part');
+      d.appendChild(ar('div', 'ar', AR[x[0]]));
+      if (!rtl) d.appendChild(el('div', 'la', t[x[0]]));
+      d.appendChild(el('div', x[1] ? 't' : 't after', x[1] ? clock(x[1]) : t.afterIsha));
+      parts.appendChild(d);
+    });
+    if (parts.firstChild) box.appendChild(parts);
+  }
+  function inMinutes(ms) {
+    var m = Math.ceil(ms / 60000), t = T();
+    return (m >= 60 ? Math.floor(m / 60) + ' ' + t.h + ' ' + E.pad2(m % 60) : m) + ' ' + t.min;
+  }
+
   /**
    * Grand texte du milieu : l'heure, ou le compte à rebours dans les 10 dernières minutes avant l'iqama.
    * Il s'écrit « 3 min 36 » et jamais « 03:36 » : en grand, on le prendrait pour l'heure.
@@ -398,9 +450,15 @@
   function renderCenter(st, ms, hm, sec) {
     var t = T(), key = st.key;
     var name = (opt.l === 'ar' ? AR[key] : t[key]) + (key === 'jumua' && st.day.jumua.length > 1 ? ' ' + (st.index + 1) : '');
-    var left = countdown(st.target - ms);
+    // Ramadan : l'imsak, l'iftar et les tarawih prennent la place de l'adhan annoncé.
+    var meal = null, target = st.target;
+    if (fast && st.phase === 'adhan') {
+      if (key === 'fajr' && fast.tarawihAt > ms) { meal = 'tarawih'; target = fast.tarawihAt; }
+      else if (fast.next && fast.next.at > ms && (key === 'fajr' ? fast.next.kind === 'imsak' : key === 'maghrib' && fast.next.kind === 'iftar')) { meal = fast.next.kind; target = fast.next.at; }
+    }
+    var left = countdown(target - ms);
     var u = $('under'), iqama = st.phase === 'iqama' && key !== 'jumua';
-    var soon = iqama && st.target - ms <= 10 * 60000;
+    var soon = (iqama || meal === 'iftar') && target - ms <= 10 * 60000;
     if (!soon) set('big', hm);
     else if (shown.big !== String(left)) {
       shown.big = String(left);
@@ -408,7 +466,7 @@
     }
     $('center').className = 'center' + (soon ? ' count' : '') + (soon || st.phase === 'now' ? ' soon' : '');
     set('sec', soon ? '' : sec);
-    var line = [soon ? t.before.replace('{p}', name) + ' ' : st.phase === 'now' ? t.nowAdhan + ' ' : key === 'jumua' ? name + ' ' + inWord() + ' ' : (iqama ? t.iqamaOf : t.adhanOf) + ' ' + name + ' ' + inWord() + ' ',
+    var line = [soon ? (meal ? t.beforeIftar : t.before.replace('{p}', name)) + ' ' : meal ? t[meal] + ' ' + inWord() + ' ' : st.phase === 'now' ? t.nowAdhan + ' ' : key === 'jumua' ? name + ' ' + inWord() + ' ' : (iqama ? t.iqamaOf : t.adhanOf) + ' ' + name + ' ' + inWord() + ' ',
       soon ? hm : st.phase === 'now' ? clock(st.time) : left];
     if (shown.under !== line.join('')) {
       shown.under = line.join('');
@@ -541,6 +599,7 @@
     row(t.lang, [['fr', 'العربية + Français'], ['en', 'العربية + English'], ['ar', 'العربية']], opt.l, function (v) { opt.l = v; });
     row(t.clock, [[false, '24 h'], [true, '12 h']], opt.h12, function (v) { opt.h12 = v; });
     row(t.hijriAdj, [[-1, '−1'], [0, '0'], [1, '+1']], opt.hij, function (v) { opt.hij = v; });
+    row(t.imsakRow, [0, 5, 10, 15, 20].map(function (n) { return [n, n + ' ' + t.min]; }), opt.imsak, function (v) { opt.imsak = v; });
     var last = el('div', 'row');
     var root = document.documentElement;
     var full = root.requestFullscreen || root.webkitRequestFullscreen;
