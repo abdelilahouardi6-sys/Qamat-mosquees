@@ -15,7 +15,7 @@
 
   var AR = {
     fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumua: 'الجمعة',
-    adhan: 'الأذان', adhanOf: 'أذان', iqamaOf: 'إقامة', min: 'د', before: 'قبل إقامة {p} · الساعة', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
+    adhan: 'الأذان', adhanOf: 'أذان', iqamaOf: 'إقامة', h: 'س', min: 'د', s: 'ث', before: 'قبل إقامة {p} · الساعة', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
     nowAdhan: 'حان وقت الصلاة',
     prayer: 'أقيمت الصلاة', quiet: 'يرجى إغلاق الهواتف', rows: 'سوّوا صفوفكم', tomorrow: 'غدًا', today: 'اليوم', colon: ': ', white: 'الأيام البيض', fast: 'يُستحب الصيام', range: 'من {a} إلى {b}',
     days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
@@ -29,7 +29,7 @@
   };
   var FR = {
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
-    adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', min: 'min', before: 'avant l’iqama {p} · il est', iqama: 'Iqama', sunrise: 'Lever', tarawih: 'Tarawih',
+    adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', h: 'h', min: 'min', s: 's', before: 'avant l’iqama {p} · il est', iqama: 'Iqama', sunrise: 'Lever', tarawih: 'Tarawih',
     nowAdhan: 'C’est l’heure de la prière',
     prayer: 'Prière en cours', quiet: 'Merci d’éteindre vos téléphones', rows: 'Alignez les rangs', tomorrow: 'demain', today: 'aujourd’hui', colon: ' : ', white: 'Jours blancs', fast: 'jeûne recommandé', range: 'du {a} au {b}',
     days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
@@ -42,7 +42,7 @@
   };
   var EN = {
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
-    adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', min: 'min', before: 'until {p} iqama · it is', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
+    adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', h: 'h', min: 'min', s: 's', before: 'until {p} iqama · it is', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
     nowAdhan: 'It is time to pray',
     prayer: 'Prayer in progress', quiet: 'Please turn off your phones', rows: 'Straighten the rows', tomorrow: 'tomorrow', today: 'today', colon: ': ', white: 'White days', fast: 'recommended fast', range: '{a} to {b}',
     days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
@@ -384,16 +384,12 @@
     var left = countdown(st.target - ms);
     var u = $('under'), iqama = st.phase === 'iqama' && key !== 'jumua';
     var soon = iqama && st.target - ms <= 10 * 60000;
-    if (soon) {
-      if (shown.big !== left) {
-        shown.big = left;
-        clear($('big'));
-        $('big').appendChild(document.createTextNode(String(+left.split(':')[0])));
-        $('big').appendChild(el('small', null, t.min));
-        $('big').appendChild(document.createTextNode(left.split(':')[1]));
-      }
-    } else set('big', hm);
-    $('center').className = 'center' + (soon || st.phase === 'now' ? ' soon' : '');
+    if (!soon) set('big', hm);
+    else if (shown.big !== String(left)) {
+      shown.big = String(left);
+      showCount($('big'), left);
+    }
+    $('center').className = 'center' + (soon ? ' count' : '') + (soon || st.phase === 'now' ? ' soon' : '');
     set('sec', soon ? '' : sec);
     var line = [soon ? t.before.replace('{p}', name) + ' ' : st.phase === 'now' ? t.nowAdhan + ' ' : key === 'jumua' ? name + ' ' + inWord() + ' ' : (iqama ? t.iqamaOf : t.adhanOf) + ' ' + name + ' ' + inWord() + ' ',
       soon ? hm : st.phase === 'now' ? clock(st.time) : left];
@@ -402,7 +398,10 @@
       clear(u);
       u.dir = opt.l === 'ar' ? 'rtl' : 'ltr';
       u.appendChild(document.createTextNode(line[0]));
-      u.appendChild(el('b', null, line[1]));
+      var b = el('b');
+      if (typeof line[1] === 'string') b.textContent = line[1];
+      else showCount(b, line[1]);
+      u.appendChild(b);
     }
     if (ring && $('ring')) $('ring').style.strokeDashoffset = ring.length * (1 - Math.max(0, Math.min(1, (ms - ring.from) / (ring.to - ring.from))));
   }
@@ -433,10 +432,26 @@
     box.textContent = !any ? T().none : day.since ? T().since.replace('{d}', longDate(day.since, T())) : '';
   }
 
+  /**
+   * Temps restant : « 57 min 20 s » ou « 1 h 03 min ».
+   * Jamais « 57:20 » ni « 19:58 », qu'on prendrait pour une heure.
+   */
   function countdown(ms) {
-    var s = Math.max(0, Math.ceil(ms / 1000));
+    var s = Math.max(0, Math.ceil(ms / 1000)), t = T();
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-    return (h ? h + ':' : '') + E.pad2(m) + ':' + E.pad2(s % 60);
+    if (h) {
+      m = Math.ceil((s % 3600) / 60);
+      if (m === 60) { h++; m = 0; }
+      return [[h, t.h], [E.pad2(m), t.min]];
+    }
+    return [[m, t.min], [E.pad2(s % 60), t.s]];
+  }
+  function showCount(node, parts) {
+    clear(node);
+    parts.forEach(function (p) {
+      node.appendChild(el('span', 'num', p[0]));
+      node.appendChild(el('small', null, p[1]));
+    });
   }
 
   var minute = '';
@@ -459,6 +474,20 @@
     if (w.h === 2 && w.m === 30 && online && Date.now() - started > 3600000) location.reload();
   }
   var started = Date.now();
+
+  // --- Nouvelles versions ----------------------------------------------------------------------------------
+
+  /** Une version plus récente est en ligne : la page se recharge seule, jamais pendant une prière ou un réglage. */
+  function checkVersion() {
+    var x = new XMLHttpRequest();
+    x.open('GET', location.pathname + '?t=' + Date.now());
+    x.onload = function () {
+      var m = x.status === 200 && /data-version="(\w+)"/.exec(x.responseText);
+      var busy = !$('menu').hidden || $('screen').hidden || (state && state.phase !== 'adhan');
+      if (m && m[1] !== document.documentElement.getAttribute('data-version') && !busy) location.reload();
+    };
+    x.send();
+  }
 
   // --- Réglages (touche OK, clic) --------------------------------------------------------------------------
 
@@ -646,6 +675,7 @@
     showPicker();
   }
   setInterval(refresh, REFRESH_MS);
+  setInterval(checkVersion, REFRESH_MS);
   setInterval(function () { newsAt++; if (data && !$('screen').hidden) renderNews(); }, 15000);
   setInterval(tick, 250);
 })();

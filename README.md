@@ -10,3 +10,5 @@ Pages publiques de l'app **Qamat** (iqama des mosquées) :
 Les données viennent de Supabase en lecture seule (clé « anon » publique, voir `config.js`).
 `qrcode.js` : QR Code Generator for JavaScript, © Kazuhiko Arase, licence MIT.
 `tv/lib/adhan.js` : adhan-js, licence MIT. `tv/lib/tz-lookup.js` : @photostructure/tz-lookup, CC0. Polices de `tv/fonts/` : Barlow et Reem Kufi, licence OFL.
+
+Publier une nouvelle version de `tv/` : changer le numéro partout dans `tv/index.html` (`data-version` et `?v=`). Les écrans déjà ouverts la prennent seuls en quelques minutes, hors prière.

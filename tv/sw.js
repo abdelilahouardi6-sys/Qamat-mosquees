@@ -1,5 +1,5 @@
 /* Garde une copie de l'écran télé pour qu'il s'ouvre sans Internet. Toujours le réseau d'abord. */
-var CACHE = 'qamat-tv-3';
+var CACHE = 'qamat-tv-4';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {
@@ -8,7 +8,8 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   var key = url.origin + url.pathname; // sans ?id=…
   e.respondWith(
-    fetch(e.request).then(function (r) {
+    // no-cache : demande toujours au site s'il y a plus récent, sinon une vieille version reste 10 minutes.
+    fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) {
       if (r.ok) {
         var copy = r.clone();
         e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(key, copy); }));

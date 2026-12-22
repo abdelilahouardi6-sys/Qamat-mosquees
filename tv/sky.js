@@ -153,8 +153,9 @@ window.QamatSky = (function () {
     c.lineTo(g.W + ox, H);
     c.fill();
 
-    path(axis.from, axis.to, [0.25, 0.75], 'rgba(255,255,255,.6)', 0.2);
-    path(axis.from, Math.min(now, axis.to), [], 'rgba(255,226,160,.95)', 0.28);
+    var wide = (axis.to - axis.from) * ox / g.W; // fenêtre plus large que l'écran prévu : jusqu'aux bords
+    path(axis.from - wide, axis.to + wide, [0.25, 0.75], 'rgba(255,255,255,.6)', 0.2);
+    path(axis.from - wide, Math.min(now, axis.to + wide), [], 'rgba(255,226,160,.95)', 0.28);
     marks.forEach(function (m) {
       c.beginPath();
       c.arc(geo.x(m.at), geo.y(m.at), m.on ? 0.95 : m.small ? 0.5 : 0.7, 0, 7);
