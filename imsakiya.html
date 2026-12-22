@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Imsakiya – Qamat</title>
+<style>
+/* Imsakiya du mois en image A4 : à partager, enregistrer ou imprimer.
+   Les horaires viennent de l'app, après le « # » de l'adresse : rien n'est envoyé à un serveur. */
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#E7ECEE;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;color:#0B2C36}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px;position:sticky;top:0;background:#E7ECEE}
+.bar button{font:inherit;font-weight:700;border:1px solid #0B2C36;border-radius:10px;padding:11px 18px;min-height:44px;background:#fff;color:#0B2C36;cursor:pointer}
+.bar button.main{background:#0B2C36;color:#F8DC8C}
+.bar button[hidden]{display:none}
+#img{display:block;width:min(100% - 24px,720px);height:auto;margin:0 auto 24px;box-shadow:0 6px 30px rgba(0,0,0,.18);background:#fff}
+.err{color:#B91C1C;text-align:center;padding:40px 20px}
+@media print{body{background:#fff}.bar{display:none}#img{width:210mm;height:297mm;margin:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <button type="button" class="main" id="share" hidden></button>
+  <button type="button" id="save"></button>
+  <button type="button" id="print"></button>
+</div>
+<img id="img" alt="">
+<script>
+{
+  const TEXT = {
+    fr: { title: 'Imsakiya du Ramadan', cols: ['Jour', 'Date', 'Imsak', 'Fajr', 'Iftar', 'Isha'], place: 'Horaires calculés pour votre position', note: 'Imsak = Fajr moins {m} min · Iftar = Maghrib. Le premier jour peut changer selon le croissant : suivez votre mosquée.', share: 'Partager', save: 'Enregistrer', print: 'Imprimer', err: 'Imsakiya introuvable : ouvrez-la depuis l’app Qamat.', loc: 'fr-CA' },
+    en: { title: 'Ramadan imsakiya', cols: ['Day', 'Date', 'Imsak', 'Fajr', 'Iftar', 'Isha'], place: 'Times calculated for your location', note: 'Imsak = Fajr minus {m} min · Iftar = Maghrib. The first day may change with the moon sighting: follow your mosque.', share: 'Share', save: 'Save', print: 'Print', err: 'Imsakiya not found: open it from the Qamat app.', loc: 'en-CA' },
+    es: { title: 'Imsakiya de Ramadán', cols: ['Día', 'Fecha', 'Imsak', 'Fajr', 'Iftar', 'Isha'], place: 'Horarios calculados para tu ubicación', note: 'Imsak = Fajr menos {m} min · Iftar = Maghrib. El primer día puede cambiar según la luna: sigue a tu mezquita.', share: 'Compartir', save: 'Guardar', print: 'Imprimir', err: 'Imsakiya no encontrada: ábrela desde la app Qamat.', loc: 'es' },
+    ar: { title: 'إمساكية رمضان', cols: ['اليوم', 'التاريخ', 'الإمساك', 'الفجر', 'الإفطار', 'العشاء'], place: 'مواقيت محسوبة لموقعك', note: 'الإمساك = الفجر ناقص {m} دقيقة · الإفطار = المغرب. قد يتغير أول يوم حسب رؤية الهلال: اتبع مسجدك.', share: 'مشاركة', save: 'حفظ', print: 'طباعة', err: 'الإمساكية غير موجودة: افتحها من تطبيق قامت.', loc: 'ar-u-nu-latn' },
+    tr: { title: 'Ramazan imsakiyesi', cols: ['Gün', 'Tarih', 'İmsak', 'Sabah', 'İftar', 'Yatsı'], place: 'Vakitler konumunuz için hesaplandı', note: 'İmsak = Sabah vaktinden {m} dk önce · İftar = Akşam. İlk gün hilale göre değişebilir: caminizi takip edin.', share: 'Paylaş', save: 'Kaydet', print: 'Yazdır', err: 'İmsakiye bulunamadı: Qamat uygulamasından açın.', loc: 'tr' },
+    ur: { title: 'رمضان امساکیہ', cols: ['دن', 'تاریخ', 'امساک', 'فجر', 'افطار', 'عشاء'], place: 'اوقات آپ کے مقام کے لیے شمار کیے گئے', note: 'امساک = فجر سے {m} منٹ پہلے · افطار = مغرب۔ پہلا دن چاند کے مطابق بدل سکتا ہے: اپنی مسجد کی پیروی کریں۔', share: 'شیئر کریں', save: 'محفوظ کریں', print: 'پرنٹ', err: 'امساکیہ نہیں ملا: اسے قامت ایپ سے کھولیں۔', loc: 'ur-u-nu-latn' },
+    id: { title: 'Imsakiyah Ramadan', cols: ['Hari', 'Tanggal', 'Imsak', 'Subuh', 'Buka', 'Isya'], place: 'Waktu dihitung untuk lokasi Anda', note: 'Imsak = Subuh dikurangi {m} menit · Buka = Maghrib. Hari pertama bisa berubah sesuai hilal: ikuti masjid Anda.', share: 'Bagikan', save: 'Simpan', print: 'Cetak', err: 'Imsakiyah tidak ditemukan: buka dari aplikasi Qamat.', loc: 'id' },
+  };
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.hash.slice(1).replace(/\+/g, '%2B'));
+  const lang = TEXT[q.get('l')] ? q.get('l') : 'fr';
+  const T = TEXT[lang];
+  const rtl = lang === 'ar' || lang === 'ur';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+
+  // Lecture stricte : tout ce qui n'a pas la forme attendue est refusé.
+  function read() {
+    const year = q.get('y') || '';
+    const start = q.get('s') || '';
+    const digits = q.get('t') || '';
+    const min = q.get('m') || '';
+    if (!/^1[45]\d\d$/.test(year) || !/^20\d\d-\d\d-\d\d$/.test(start) || !/^\d{1,2}$/.test(min)) return null;
+    if (!/^\d+$/.test(digits) || (digits.length !== 29 * 16 && digits.length !== 30 * 16)) return null;
+    const [y, m, d] = start.split('-').map(Number);
+    if (Number.isNaN(new Date(y, m - 1, d).getTime())) return null;
+    const rows = [];
+    for (let i = 0; i < digits.length; i += 16) {
+      const times = [0, 4, 8, 12].map((o) => digits.slice(i + o, i + o + 4));
+      if (times.some((t) => !/^([01]\d|2[0-3])[0-5]\d$/.test(t))) return null;
+      rows.push({ date: new Date(y, m - 1, d + rows.length, 12), times });
+    }
+    const name = (q.get('n') || '').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 80);
+    return { year, min: Number(min), rows, name, h12: q.get('h') === '12' };
+  }
+
+  function clock(t, h12) {
+    const h = Number(t.slice(0, 2));
+    const m = t.slice(2);
+    return h12 ? (h % 12 || 12) + ':' + m : t.slice(0, 2) + ':' + m;
+  }
+
+  const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Naskh Arabic",sans-serif';
+  const W = 1240;
+  const H = 1754;
+
+  function draw(data) {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    const font = (size, weight) => (g.font = weight + ' ' + size + 'px ' + FONT);
+    const x = (v) => (rtl ? W - v : v);
+    const text = (s, px, py, max) => g.fillText(s, px, py, max);
+    // Réduit la taille jusqu'à ce que le texte tienne en largeur.
+    const fitted = (s, size, weight, max) => {
+      let n = size;
+      while (n > 16) {
+        font(n, weight);
+        if (g.measureText(s).width <= max) break;
+        n -= 2;
+      }
+    };
+    g.direction = rtl ? 'rtl' : 'ltr';
+    g.textBaseline = 'middle';
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, W, H);
+
+    const top = g.createLinearGradient(0, 0, 0, 270);
+    top.addColorStop(0, '#16335E');
+    top.addColorStop(1, '#0B1B36');
+    g.fillStyle = top;
+    g.fillRect(0, 0, W, 270);
+    g.fillStyle = '#E9BE62';
+    g.fillRect(0, 270, W, 6);
+    // Croissant : un disque dont on retire un autre disque, dessiné à part pour garder le fond.
+    const moon = document.createElement('canvas');
+    moon.width = moon.height = 100;
+    const mg = moon.getContext('2d');
+    mg.fillStyle = '#F8DC8C';
+    mg.beginPath();
+    mg.arc(50, 50, 46, 0, Math.PI * 2);
+    mg.fill();
+    mg.globalCompositeOperation = 'destination-out';
+    mg.beginPath();
+    mg.arc(rtl ? 28 : 72, 38, 40, 0, Math.PI * 2);
+    mg.fill();
+    g.drawImage(moon, x(118) - 50, 82);
+
+    g.textAlign = 'center';
+    g.fillStyle = '#F8F5EE';
+    fitted(T.title + ' ' + data.year, 62, 800, 880);
+    text(T.title + ' ' + data.year, W / 2, 96);
+    g.fillStyle = '#F8DC8C';
+    fitted(data.name || T.place, 36, 700, 880);
+    text(data.name || T.place, W / 2, 168);
+    g.fillStyle = '#A6BCD4';
+    font(25, 500);
+    const year = new Intl.DateTimeFormat(T.loc, { day: 'numeric', month: 'long', year: 'numeric' });
+    text(year.format(data.rows[0].date) + ' – ' + year.format(data.rows[data.rows.length - 1].date), W / 2, 222);
+
+    const cols = [105, 330, 580, 760, 940, 1115];
+    const headY = 316;
+    g.fillStyle = '#8A5A12';
+    T.cols.forEach((label, i) => {
+      fitted(label, 28, 800, 165);
+      text(label, x(cols[i]), headY);
+    });
+    const first = 350;
+    const rowH = (1630 - first) / data.rows.length;
+    const day = new Intl.DateTimeFormat(T.loc, { weekday: 'short', day: 'numeric', month: 'short' });
+    data.rows.forEach((r, i) => {
+      const y = first + rowH * i;
+      const mid = y + rowH / 2 + 1;
+      if (i >= 20) {
+        g.fillStyle = '#FBF3DD';
+        g.fillRect(50, y, W - 100, rowH);
+      } else if (i % 2 === 0) {
+        g.fillStyle = '#F2F5F9';
+        g.fillRect(50, y, W - 100, rowH);
+      }
+      g.fillStyle = '#0B1B36';
+      font(27, 800);
+      text(String(i + 1), x(cols[0]), mid);
+      g.fillStyle = r.date.getDay() === 5 ? '#0B7A57' : '#43566E';
+      fitted(day.format(r.date), 25, r.date.getDay() === 5 ? 700 : 500, 260);
+      text(day.format(r.date), x(cols[1]), mid);
+      r.times.forEach((t, k) => {
+        const strong = k === 0 || k === 2;
+        g.fillStyle = k === 0 ? '#8A5A12' : k === 2 ? '#0B7A57' : '#0B1B36';
+        font(28, strong ? 800 : 500);
+        text(clock(t, data.h12), x(cols[k + 2]), mid);
+      });
+    });
+
+    g.fillStyle = '#43566E';
+    const note = T.note.replace('{m}', String(data.min));
+    fitted(note, 23, 500, W - 120);
+    text(note, W / 2, 1664);
+    g.fillStyle = '#0B1B36';
+    font(26, 800);
+    text('Qamat · قامت', W / 2, 1710);
+    return c;
+  }
+
+  const data = read();
+  if (!data) {
+    $('bar').remove();
+    $('img').replaceWith(Object.assign(document.createElement('p'), { className: 'err', textContent: T.err }));
+  } else {
+    const fileName = 'imsakiya-' + data.year + '.png';
+    document.title = T.title + ' ' + data.year + ' – Qamat';
+    $('share').textContent = T.share;
+    $('save').textContent = T.save;
+    $('print').textContent = T.print;
+    $('img').alt = T.title + ' ' + data.year + (data.name ? ' – ' + data.name : '');
+    draw(data).toBlob((blob) => {
+      const url = URL.createObjectURL(blob);
+      $('img').src = url;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        $('share').hidden = false;
+        $('share').addEventListener('click', () => {
+          navigator.share({ files: [file], title: document.title }).catch(() => {});
+        });
+      }
+      $('save').addEventListener('click', () => {
+        const a = Object.assign(document.createElement('a'), { href: url, download: fileName });
+        document.body.append(a);
+        a.click();
+        a.remove();
+      });
+      $('print').addEventListener('click', () => window.print());
+    }, 'image/png');
+  }
+}
+</script>
+</body>
+</html>
