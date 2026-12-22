@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Logo de la mosquée – Qamat</title>
+<style>
+/* Le responsable d'une mosquée (ou l'équipe Qamat) envoie le logo affiché sur l'écran télé (tv/). */
+:root{--card:#123E4A;--ink:#F8F5EE;--muted:#A9C4CB;--gold:#E9BE62}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#134250,#0B2C36);color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}
+main{max-width:460px;margin:0 auto;padding:32px 18px}
+.brand{color:var(--gold);font-weight:700}
+h1{font-size:26px;line-height:1.2;margin:14px 0 8px}
+p{color:var(--muted)}
+label{display:block;font-size:14px;margin:16px 0 6px}
+input,select{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid #2C5C69;background:#0E3440;color:var(--ink)}
+button{width:100%;margin-top:18px;font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;min-height:48px;
+  background:linear-gradient(180deg,#F8DC8C,#E9BE62 55%,#D19D45);color:#1C1405;cursor:pointer}
+button.plain{background:none;border:1px solid #2C5C69;color:var(--ink);font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+#preview{display:flex;align-items:center;gap:14px;margin-top:18px;padding:16px;border-radius:12px;background:linear-gradient(180deg,#1F559D,#3C78B4)}
+#preview img{width:84px;height:84px;padding:5px;border-radius:13px;background:#fff;object-fit:contain}
+#preview b{font-size:20px}
+#msg{min-height:24px;color:#F8DC8C}
+#msg.err{color:#FCA5A5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Qamat · قامت</div>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+
+  <form id="login" hidden>
+    <label for="email" data-t="email"></label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password" data-t="password"></label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button data-t="signIn"></button>
+  </form>
+
+  <div id="edit" hidden>
+    <label for="mosque" data-t="mosque"></label>
+    <select id="mosque"></select>
+    <div id="preview" hidden><img id="image" alt=""><b id="name" dir="auto"></b></div>
+    <label for="file" data-t="file"></label>
+    <input id="file" type="file" accept="image/png,image/jpeg,image/webp">
+    <button id="save" type="button" data-t="save" disabled></button>
+    <button id="remove" type="button" class="plain" data-t="remove" hidden></button>
+    <button id="out" type="button" class="plain" data-t="signOut"></button>
+  </div>
+  <p id="msg" role="status"></p>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+  const T = {
+    fr: { title: 'Logo sur l’écran télé', intro: 'Réservé au responsable de la mosquée. Utilisez le même compte que dans l’app Qamat.',
+      email: 'Courriel', password: 'Mot de passe', signIn: 'Se connecter', signOut: 'Se déconnecter', mosque: 'Mosquée',
+      file: 'Image du logo (PNG, JPEG ou WebP)', save: 'Enregistrer ce logo', remove: 'Retirer le logo',
+      badLogin: 'Courriel ou mot de passe incorrect.', none: 'Aucune mosquée n’est liée à ce compte.', badImage: 'Cette image ne peut pas être lue.',
+      saved: 'Logo enregistré. Il apparaît sur la télé quand on recharge la page, sinon dans les 6 heures.', removed: 'Logo retiré. Il disparaît de la télé quand on recharge la page, sinon dans les 6 heures.',
+      sure: 'Retirer le logo de cette mosquée ?', failed: 'L’enregistrement a échoué. Vérifiez Internet et réessayez.', forbidden: 'Ce compte n’est pas responsable de cette mosquée.' },
+    en: { title: 'Logo on the TV screen', intro: 'For the mosque’s manager only. Use the same account as in the Qamat app.',
+      email: 'Email', password: 'Password', signIn: 'Sign in', signOut: 'Sign out', mosque: 'Mosque',
+      file: 'Logo image (PNG, JPEG or WebP)', save: 'Save this logo', remove: 'Remove the logo',
+      badLogin: 'Wrong email or password.', none: 'No mosque is linked to this account.', badImage: 'This image cannot be read.',
+      saved: 'Logo saved. It appears on the TV when the page is reloaded, otherwise within 6 hours.', removed: 'Logo removed. It leaves the TV when the page is reloaded, otherwise within 6 hours.',
+      sure: 'Remove this mosque’s logo?', failed: 'Saving failed. Check the Internet connection and try again.', forbidden: 'This account does not manage this mosque.' },
+    ar: { title: 'شعار المسجد على شاشة التلفاز', intro: 'خاص بمسؤول المسجد. استعمل نفس حساب تطبيق قامت.',
+      email: 'البريد الإلكتروني', password: 'كلمة المرور', signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', mosque: 'المسجد',
+      file: 'صورة الشعار (PNG أو JPEG أو WebP)', save: 'حفظ هذا الشعار', remove: 'إزالة الشعار',
+      badLogin: 'البريد أو كلمة المرور غير صحيحة.', none: 'لا يوجد مسجد مرتبط بهذا الحساب.', badImage: 'تعذرت قراءة هذه الصورة.',
+      saved: 'تم حفظ الشعار. يظهر على التلفاز عند إعادة تحميل الصفحة، وإلا خلال 6 ساعات.', removed: 'تمت إزالة الشعار. يختفي من التلفاز عند إعادة تحميل الصفحة، وإلا خلال 6 ساعات.',
+      sure: 'إزالة شعار هذا المسجد؟', failed: 'فشل الحفظ. تحقق من الإنترنت وحاول مجددًا.', forbidden: 'هذا الحساب ليس مسؤولًا عن هذا المسجد.' },
+  };
+  const nav = (navigator.language || 'fr').slice(0, 2);
+  const lang = T[nav] ? nav : 'fr';
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  if (lang === 'ar') document.documentElement.dir = 'rtl';
+  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t[n.dataset.t]; });
+
+  const $ = (id) => document.getElementById(id);
+  const say = (text, bad) => { $('msg').textContent = text || ''; $('msg').className = bad ? 'err' : ''; };
+  const db = supabase.createClient(window.QAMAT.supabaseUrl, window.QAMAT.supabaseAnonKey, { auth: { storageKey: 'qamat-logo-auth' } });
+  const MAX = 150000; // même limite que la base
+
+  let chosen = null; // nouvelle image, pas encore enregistrée
+
+  async function open() {
+    const { data } = await db.auth.getSession();
+    $('login').hidden = !!data.session;
+    $('edit').hidden = true;
+    if (!data.session) return;
+    const [staff, links, mosques] = await Promise.all([
+      db.rpc('is_app_staff'),
+      db.from('mosque_admins').select('mosque_id'),
+      db.from('mosques').select('id,name,city').order('name'),
+    ]);
+    if (links.error || mosques.error) { say(t.failed, true); return; }
+    const mine = new Set(links.data.map((l) => String(l.mosque_id)));
+    // L'équipe peut choisir n'importe quelle mosquée ; un responsable, seulement les siennes.
+    const list = mosques.data.filter((m) => staff.data === true || mine.has(String(m.id)));
+    $('edit').hidden = false;
+    $('mosque').replaceChildren(...list.map((m) => new Option(m.city ? m.name + ' – ' + m.city : m.name, m.id)));
+    $('file').disabled = !list.length;
+    if (!list.length) { say(t.none, true); return; }
+    const wanted = new URLSearchParams(location.search).get('id');
+    if (list.some((m) => m.id === wanted)) $('mosque').value = wanted;
+    await current();
+  }
+
+  function show(image) {
+    $('preview').hidden = !image;
+    if (image) $('image').src = image;
+    $('name').textContent = $('mosque').selectedOptions[0]?.text.split(' – ')[0] || '';
+    $('save').disabled = !chosen;
+  }
+
+  async function current() {
+    chosen = null;
+    $('file').value = '';
+    const id = $('mosque').value;
+    show(null);
+    $('remove').hidden = true;
+    const { data } = await db.rpc('get_mosque_logo', { p_mosque_key: id });
+    if (id !== $('mosque').value || chosen) return;
+    const image = data?.[0]?.image || null;
+    show(image);
+    $('remove').hidden = !image;
+  }
+
+  /** Image réduite à 320 px : PNG si possible (fond transparent gardé), sinon plus petite, sinon JPEG sur fond blanc. */
+  async function reduce(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const draw = (side, white) => {
+        const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k));
+        c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const g = c.getContext('2d');
+        if (white) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      };
+      for (const side of [320, 240]) {
+        const png = draw(side).toDataURL('image/png');
+        if (png.length <= MAX) return png;
+      }
+      const jpeg = draw(320, true).toDataURL('image/jpeg', 0.85);
+      return jpeg.length <= MAX ? jpeg : null;
+    } catch {
+      return null;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function store(image) {
+    $('save').disabled = $('remove').disabled = true;
+    const { error } = await db.rpc('set_mosque_logo', { p_mosque_key: $('mosque').value, p_image: image });
+    $('remove').disabled = false;
+    if (error) {
+      $('save').disabled = !chosen;
+      say(/forbidden/.test(error.message) ? t.forbidden : t.failed, true);
+      return;
+    }
+    await current();
+    say(image ? t.saved : t.removed);
+  }
+
+  $('login').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    say('');
+    const { error } = await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+    $('password').value = '';
+    if (error) say(error.status === 400 ? t.badLogin : t.failed, true);
+    else await open();
+  });
+  $('mosque').addEventListener('change', () => { say(''); void current(); });
+  $('file').addEventListener('change', async () => {
+    const file = $('file').files[0];
+    if (!file) return;
+    say('');
+    chosen = await reduce(file);
+    if (chosen) show(chosen);
+    else { $('save').disabled = true; say(t.badImage, true); }
+  });
+  $('save').addEventListener('click', () => { if (chosen) void store(chosen); });
+  $('remove').addEventListener('click', () => { if (confirm(t.sure)) void store(''); });
+  $('out').addEventListener('click', async () => { await db.auth.signOut(); say(''); await open(); });
+  void open();
+}
+</script>
+</body>
+</html>
