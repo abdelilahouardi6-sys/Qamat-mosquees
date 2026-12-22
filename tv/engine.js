@@ -324,8 +324,26 @@
     return null;
   }
 
+  /**
+   * Jours blancs (13, 14 et 15 du mois hégirien) à annoncer ce jour-là, ou null.
+   * Annoncés deux jours avant, jusqu'au Maghrib du dernier. Pas pendant le Ramadan (jeûne obligatoire) ;
+   * en Dhou al-hijja, le 13 est un jour de tachriq, où l'on ne jeûne pas : seulement les 14 et 15.
+   * when : 'today', 'tomorrow' (dès le Maghrib pour le lendemain) ou 'soon'.
+   */
+  function whiteDays(iso, offset, afterMaghrib) {
+    var h = hijri(iso, offset);
+    if (!h || h.month === 9) return null;
+    var first = h.month === 12 ? 14 : 13;
+    var day = afterMaghrib ? h.day + 1 : h.day;
+    if (h.day < first - 2 || day > 15) return null;
+    return {
+      from: addDays(iso, first - h.day), to: addDays(iso, 15 - h.day),
+      when: day >= first ? (afterMaghrib ? 'tomorrow' : 'today') : h.day === first - 1 ? 'tomorrow' : 'soon',
+    };
+  }
+
   return {
-    KEYS: KEYS, zoneOf: zoneOf, wall: wall, instant: instant, addDays: addDays, weekday: weekday,
+    whiteDays: whiteDays, KEYS: KEYS, zoneOf: zoneOf, wall: wall, instant: instant, addDays: addDays, weekday: weekday,
     dayTimes: dayTimes, status: status, hijri: hijri, hhmm: hhmm, pad2: pad2,
   };
 });

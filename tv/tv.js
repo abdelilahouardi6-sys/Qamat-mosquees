@@ -15,9 +15,9 @@
 
   var AR = {
     fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumua: 'الجمعة',
-    adhan: 'الأذان', adhanOf: 'أذان', before: 'قبل إقامة {p} · الساعة', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
+    adhan: 'الأذان', adhanOf: 'أذان', iqamaOf: 'إقامة', min: 'د', before: 'قبل إقامة {p} · الساعة', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
     nowAdhan: 'حان وقت الصلاة',
-    prayer: 'أقيمت الصلاة', quiet: 'يرجى إغلاق الهواتف', rows: 'سوّوا صفوفكم', tomorrow: 'غدًا',
+    prayer: 'أقيمت الصلاة', quiet: 'يرجى إغلاق الهواتف', rows: 'سوّوا صفوفكم', tomorrow: 'غدًا', today: 'اليوم', colon: ': ', white: 'الأيام البيض', fast: 'يُستحب الصيام', range: 'من {a} إلى {b}',
     days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
     months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
     hijri: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
@@ -29,9 +29,9 @@
   };
   var FR = {
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
-    adhan: 'Adhan', adhanOf: 'Adhan', before: 'avant l’iqama {p} · il est', iqama: 'Iqama', sunrise: 'Lever', tarawih: 'Tarawih',
+    adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', min: 'min', before: 'avant l’iqama {p} · il est', iqama: 'Iqama', sunrise: 'Lever', tarawih: 'Tarawih',
     nowAdhan: 'C’est l’heure de la prière',
-    prayer: 'Prière en cours', quiet: 'Merci d’éteindre vos téléphones', rows: 'Alignez les rangs', tomorrow: 'demain',
+    prayer: 'Prière en cours', quiet: 'Merci d’éteindre vos téléphones', rows: 'Alignez les rangs', tomorrow: 'demain', today: 'aujourd’hui', colon: ' : ', white: 'Jours blancs', fast: 'jeûne recommandé', range: 'du {a} au {b}',
     days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
     months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
     since: 'Iqama publiées par la mosquée, en vigueur depuis le {d}', none: 'La mosquée n’a pas encore publié ses iqama', offline: 'Hors ligne : derniers horaires connus',
@@ -42,9 +42,9 @@
   };
   var EN = {
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
-    adhan: 'Adhan', adhanOf: 'Adhan', before: 'until {p} iqama · it is', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
+    adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', min: 'min', before: 'until {p} iqama · it is', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
     nowAdhan: 'It is time to pray',
-    prayer: 'Prayer in progress', quiet: 'Please turn off your phones', rows: 'Straighten the rows', tomorrow: 'tomorrow',
+    prayer: 'Prayer in progress', quiet: 'Please turn off your phones', rows: 'Straighten the rows', tomorrow: 'tomorrow', today: 'today', colon: ': ', white: 'White days', fast: 'recommended fast', range: '{a} to {b}',
     days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     since: 'Iqama times published by the mosque, in effect since {d}', none: 'The mosque has not published its iqama times yet', offline: 'Offline: last known times',
@@ -244,7 +244,7 @@
   function shape() {
     var tall = window.innerHeight > window.innerWidth;
     return tall
-      ? { tall: true, W: 56.25, H: 100, top: 38, horizon: 51, under: 5, facade: { W: 56.25, H: 42, half: 4.7, head: 6, base: 33.2, first: 5.9, step: 11.1 } }
+      ? { tall: true, W: 56.25, H: 100, top: 40, horizon: 51.5, under: 5, facade: { W: 56.25, H: 42, half: 4.7, head: 6, base: 33.2, first: 5.9, step: 11.1 } }
       : { tall: false, W: 100, H: 56.25, top: 10.6, horizon: 27, under: 3.4, facade: { W: 100, H: 24.65, half: 7.3, head: 4.4, base: 18.95, first: 10.4, step: 19.8 } };
   }
 
@@ -351,9 +351,17 @@
     $('hijri').dir = 'rtl';
     $('hijri').style.textAlign = 'inherit';
     set('greg', t.days[w.weekday] + (opt.l === 'en' ? ', ' : ' ') + longDate(w.iso, t) + ' ' + w.iso.slice(0, 4));
+    var white = E.whiteDays(w.iso, opt.hij, ms >= moment(today.adhan.maghrib) && today.iso === w.iso);
+    $('white').hidden = !white;
+    if (white) {
+      set('white1', both('white'));
+      set('white2', white.when === 'soon' ? t.fast : (white.when === 'today' ? t.today : t.tomorrow) + t.colon + t.fast);
+      // « du 22 au 24 décembre », ou « du 30 novembre au 2 décembre »
+      var sameMonth = white.from.slice(0, 7) === white.to.slice(0, 7);
+      set('white3', t.range.replace('{a}', sameMonth ? String(+white.from.slice(8)) : longDate(white.from, t)).replace('{b}', longDate(white.to, t)));
+    }
     S.drawMoon($('moon'), ms, Math.round(5 * unit));
 
-    $('center').className = 'center' + (ring || st.phase === 'now' ? ' soon' : '');
     $('prayer').hidden = st.phase !== 'prayer';
     if (st.phase === 'prayer') {
       $('prayerArch').setAttribute('d', S.arch(20, 13, 31, 1));
@@ -365,16 +373,29 @@
     }
   }
 
-  /** Grand texte du milieu : l'heure, ou le compte à rebours quand l'iqama approche. */
+  /**
+   * Grand texte du milieu : l'heure, ou le compte à rebours dans les 10 dernières minutes avant l'iqama.
+   * Il s'écrit « 3 min 36 » et jamais « 03:36 » : en grand, on le prendrait pour l'heure.
+   */
   var ring = null;
   function renderCenter(st, ms, hm, sec) {
     var t = T(), key = st.key;
     var name = (opt.l === 'ar' ? AR[key] : t[key]) + (key === 'jumua' && st.day.jumua.length > 1 ? ' ' + (st.index + 1) : '');
     var left = countdown(st.target - ms);
-    var u = $('under'), soon = st.phase === 'iqama' && key !== 'jumua';
-    set('big', soon ? left : hm);
+    var u = $('under'), iqama = st.phase === 'iqama' && key !== 'jumua';
+    var soon = iqama && st.target - ms <= 10 * 60000;
+    if (soon) {
+      if (shown.big !== left) {
+        shown.big = left;
+        clear($('big'));
+        $('big').appendChild(document.createTextNode(String(+left.split(':')[0])));
+        $('big').appendChild(el('small', null, t.min));
+        $('big').appendChild(document.createTextNode(left.split(':')[1]));
+      }
+    } else set('big', hm);
+    $('center').className = 'center' + (soon || st.phase === 'now' ? ' soon' : '');
     set('sec', soon ? '' : sec);
-    var line = [soon ? t.before.replace('{p}', name) + ' ' : st.phase === 'now' ? t.nowAdhan + ' ' : key === 'jumua' ? name + ' ' + inWord() + ' ' : t.adhanOf + ' ' + name + ' ' + inWord() + ' ',
+    var line = [soon ? t.before.replace('{p}', name) + ' ' : st.phase === 'now' ? t.nowAdhan + ' ' : key === 'jumua' ? name + ' ' + inWord() + ' ' : (iqama ? t.iqamaOf : t.adhanOf) + ' ' + name + ' ' + inWord() + ' ',
       soon ? hm : st.phase === 'now' ? clock(st.time) : left];
     if (shown.under !== line.join('')) {
       shown.under = line.join('');

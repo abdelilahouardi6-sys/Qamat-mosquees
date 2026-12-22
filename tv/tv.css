@@ -21,6 +21,13 @@ body.idle{cursor:none}
 #hijri{font-size:2.5rem;font-weight:700;color:#FFE7A8}
 #greg{font-size:1.8rem;margin-top:.3rem}
 
+/* Jours blancs, sous la lune */
+#white{position:absolute;right:2.4rem;top:7.5rem;text-align:center;padding:.5rem 1.3rem .6rem;border:.14rem solid #FFE7A8;border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
+#white .w1{font-size:1.9rem;font-weight:700;color:#FFE7A8}
+#white .w2{font-size:1.6rem}
+#white .w2:first-letter{text-transform:uppercase}
+#white .w3{font-size:1.4rem;color:#D5DFEB}
+
 /* Sur le chemin du soleil : l'adhan de chaque prière */
 .mark{position:absolute;width:12rem;margin-left:-6rem;text-align:center;white-space:nowrap;line-height:1.05}
 .mark .n{font-size:1.7rem}
@@ -34,7 +41,8 @@ body.idle{cursor:none}
 #sec{font-size:3.4rem;letter-spacing:0;position:absolute;margin:5.3rem 0 0 .7rem;opacity:.8}
 .under{font-size:2.6rem;margin-top:.5rem;line-height:1.1}
 .under b{font-size:3.5rem;font-weight:700;color:#FFE08F;margin:0 .5rem;direction:ltr;display:inline-block;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
-/* Entre l'adhan et l'iqama, le compte à rebours prend la place de l'horloge. */
+#big small{display:inline-block;font-size:3.6rem;letter-spacing:0;margin:0 .9rem}
+/* Dans les 10 minutes avant l'iqama, le compte à rebours prend la place de l'horloge. */
 .center.soon .big{color:#FFDF8A}
 
 #facade{position:absolute;left:0;top:31.6rem;width:100%;height:24.65rem;text-shadow:none}
@@ -84,7 +92,9 @@ body.idle{cursor:none}
 .portrait #screen{width:56.25rem;height:100rem;margin:-50rem 0 0 -28.125rem}
 .portrait .who,.portrait .dates{position:static;width:100%;text-align:center;-webkit-justify-content:center;justify-content:center;padding:2rem 2rem 0}
 .portrait #marks{display:none}
-.portrait .center{top:19rem}
+.portrait #white{position:static;width:34rem;margin:.6rem auto 0;padding:.2rem 1rem .3rem}
+.portrait #white .w2,.portrait #white .w3{display:inline-block;margin:0 .4rem;font-size:1.35rem}
+.portrait .center{top:21rem}
 .portrait .big{font-size:14rem}
 .portrait #sec{display:none}
 .portrait #facade{top:58rem;height:42rem}
@@ -104,6 +114,7 @@ body.idle{cursor:none}
 .rtl .who{left:auto;right:2.6rem;text-align:right}
 .rtl .dates{right:auto;left:2.4rem;-webkit-flex-direction:row-reverse;flex-direction:row-reverse}
 .rtl #moon{margin:0 1rem 0 0}
+.rtl #white{right:auto;left:2.4rem}
 .rtl.portrait .who,.rtl.portrait .dates{text-align:center}
 .rtl .foot{direction:rtl}
 .rtl .extra .item{margin:0 0 0 2.6rem}
