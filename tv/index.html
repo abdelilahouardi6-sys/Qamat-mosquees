@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran de la mosquée – Qamat</title>
+<meta name="description" content="Écran télé pour la salle de prière : heure, adhan, iqama et compte à rebours de la mosquée.">
+<meta name="theme-color" content="#071224">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<!-- Fond : l'étoile à huit branches de l'icône Qamat. -->
+<svg class="star" viewBox="0 0 200 200" aria-hidden="true"><rect x="40" y="40" width="120" height="120"/><rect x="40" y="40" width="120" height="120" transform="rotate(45 100 100)"/><rect x="55" y="55" width="90" height="90"/><rect x="55" y="55" width="90" height="90" transform="rotate(45 100 100)"/></svg>
+
+<div id="screen" hidden>
+  <div class="head">
+    <div class="who"><div id="name"></div><div id="city"></div></div>
+    <div class="dates"><div id="hijri"></div><div id="greg"></div></div>
+  </div>
+  <div class="main">
+    <div class="clock"><span id="hm"></span><span id="sec"></span></div>
+    <div class="next" id="next">
+      <div class="next-what" id="nextWhat"></div>
+      <div class="next-name" id="nextName"></div>
+      <div class="next-count" id="nextCount"></div>
+      <div class="next-at" id="nextAt"></div>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="foot">
+    <div class="extra" id="extra"></div>
+    <div class="news" id="news"></div>
+    <div class="qr"><span id="qrText"></span><div id="qr"></div></div>
+  </div>
+</div>
+
+<div id="prayer" hidden>
+  <div id="prayerAr" lang="ar" dir="rtl"></div>
+  <div id="prayerName"></div>
+  <div id="prayerQuiet"></div>
+  <div id="prayerClock"></div>
+</div>
+
+<div id="tag" hidden></div>
+
+<div id="menu" hidden><div class="box" id="menuBox"></div></div>
+
+<div id="picker" hidden>
+  <h1 id="pickTitle"></h1>
+  <p id="pickHelp"></p>
+  <div id="pickLang"></div>
+  <input id="pickFilter" type="text" autocomplete="off">
+  <div id="pickList"></div>
+</div>
+
+<script src="lib/adhan.js"></script>
+<script src="lib/tz-lookup.js"></script>
+<script src="../qrcode.js"></script>
+<script src="engine.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>

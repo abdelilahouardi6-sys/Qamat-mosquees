@@ -1,0 +1,137 @@
+/* Écran télé Qamat. 1rem = 1 % de la largeur utile (calculé par tv.js) : même mise en page en 720p, 1080p et 4K.
+   Ni grille, ni variables, ni « gap » : absents des navigateurs de télé anciens. */
+@font-face{font-family:"Qamat Latin";font-weight:500;src:url(fonts/barlow-500.woff2) format("woff2"),url(fonts/barlow-500.woff) format("woff")}
+@font-face{font-family:"Qamat Latin";font-weight:700;src:url(fonts/barlow-700.woff2) format("woff2"),url(fonts/barlow-700.woff) format("woff")}
+@font-face{font-family:"Qamat Arabe";font-weight:500;src:url(fonts/kufi-500.woff2) format("woff2"),url(fonts/kufi-500.woff) format("woff");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Qamat Arabe";font-weight:700;src:url(fonts/kufi-700.woff2) format("woff2"),url(fonts/kufi-700.woff) format("woff");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#071224}
+body{margin:0;min-height:100vh;overflow:hidden;color:#F8F5EE;background:#0B1B36;background:linear-gradient(180deg,#132A4F 0%,#0B1B36 55%,#071224 100%);
+  font-family:"Qamat Latin","Qamat Arabe",system-ui,"Noto Sans Arabic",sans-serif;font-weight:500;line-height:1.15;-webkit-font-smoothing:antialiased}
+body.idle{cursor:none}
+.star{position:fixed;left:50%;top:50%;width:92rem;height:92rem;margin:-46rem 0 0 -46rem;fill:none;stroke:#E9BE62;stroke-width:.35;opacity:.13}
+
+#screen{position:fixed;left:50%;top:50%;width:100rem;height:56.25rem;margin:-28.125rem 0 0 -50rem;padding:2rem 3rem 1.6rem;
+  display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:space-between;justify-content:space-between}
+.head,.main,.foot,.cards{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
+.who{width:58rem}
+#name{font-size:3.5rem;font-weight:700;white-space:nowrap;overflow:hidden;line-height:1.25}
+#city{font-size:1.75rem;color:#A6BCD4}
+.dates{width:34rem;text-align:right}
+#hijri{font-size:2.3rem;color:#F8DC8C;white-space:nowrap}
+#greg{font-size:1.9rem;color:#D5DFEB;margin-top:.5rem;white-space:nowrap}
+
+.main{-webkit-align-items:stretch;align-items:stretch;height:17.4rem}
+.clock{width:55rem;white-space:nowrap;font-weight:700;line-height:17.4rem;direction:ltr;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
+#hm{font-size:18.5rem;letter-spacing:-.03em}
+#sec{font-size:6rem;color:#7E98B7;margin-left:1.2rem}
+.next{width:38rem;border:.16rem solid rgba(233,190,98,.45);border-radius:1.6rem;background:#0F2442;text-align:center;
+  display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;padding:.3rem 1.2rem}
+.next-what{font-size:2.1rem;color:#D5DFEB}
+.next-name{font-size:3.1rem;font-weight:700;color:#F8DC8C;margin:.2rem 0}
+.next-count{font-size:7rem;line-height:1;font-weight:700;direction:ltr;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
+.next-at{font-size:2rem;color:#D5DFEB}
+/* Entre l'adhan et l'iqama : tout le panneau passe en or, visible du fond de la salle. */
+.next.soon{background:#E9BE62;border-color:#F8DC8C;color:#1C1405}
+.next.soon .next-what,.next.soon .next-name,.next.soon .next-at{color:#1C1405}
+
+.cards{-webkit-align-items:stretch;align-items:stretch}
+.card{width:18rem;border-radius:1.4rem;background:#0F2442;border:.12rem solid rgba(255,255,255,.1);text-align:center;padding:.6rem .5rem .7rem}
+.card .ar{font-size:2.5rem;font-weight:700;color:#F8DC8C;line-height:1.25}
+.card .la{font-size:2rem;font-weight:700}
+.card .adh{font-size:2rem;color:#C3D1E1;margin-top:.3rem;white-space:nowrap}
+.card .adh b{font-size:2.5rem;font-weight:700;color:#F8F5EE;margin:0 .4rem}
+.card .lbl{font-size:1.55rem;color:#A6BCD4;margin-top:.3rem}
+.card .iq{white-space:nowrap;font-size:5.6rem;line-height:1.05;font-weight:700;direction:ltr;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
+.card .iq.two{font-size:3.3rem;line-height:5.88rem}
+.card .iq.three{font-size:1.9rem;line-height:5.88rem}
+.card .iq.no{color:#6E88A6}
+.card.on{background:#E9BE62;border-color:#F8DC8C;color:#1C1405}
+.card.on .ar,.card.on .adh,.card.on .adh b,.card.on .lbl,.card.on .iq.no{color:#1C1405}
+
+.foot{height:6.8rem}
+.extra{white-space:nowrap}
+.extra .item{display:inline-block;margin-right:2.6rem}
+.extra .k{font-size:1.6rem;color:#A6BCD4}
+.extra .v{font-size:2.7rem;font-weight:700;direction:ltr}
+.news{-webkit-flex:1;flex:1;padding:0 2rem;text-align:center;font-size:1.9rem;color:#D5DFEB;max-height:6.8rem;overflow:hidden}
+.news b{display:block;color:#F8DC8C;font-size:2.2rem}
+.news.quiet{font-size:1.5rem;color:#A6BCD4}
+.qr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.qr span{font-size:1.45rem;color:#A6BCD4;width:12rem;text-align:right;margin-right:1rem}
+#qr{width:6.8rem;height:6.8rem;background:#fff;border-radius:.6rem;padding:.55rem;-webkit-flex-shrink:0;flex-shrink:0}
+#qr svg{width:100%;height:100%;display:block}
+
+#prayer{position:fixed;left:0;top:0;right:0;bottom:0;background:#050C19;text-align:center;
+  display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;-webkit-align-items:center;align-items:center}
+#prayerAr{font-size:9rem;font-weight:700;color:#E9BE62;line-height:1.4}
+#prayerName{font-size:4.4rem;font-weight:700;margin-top:.6rem}
+#prayerQuiet{font-size:2.6rem;color:#A6BCD4;margin-top:2.6rem;max-width:80rem;line-height:1.5}
+#prayerClock{font-size:4rem;color:#7E98B7;margin-top:3rem;direction:ltr}
+
+#tag{position:fixed;left:50%;top:.5rem;width:24rem;margin-left:-12rem;text-align:center;font-size:1.3rem;color:#1C1405;background:#E9BE62;border-radius:.5rem;padding:.2rem}
+
+/* Écran en hauteur (totem) */
+.portrait #screen{width:56.25rem;height:100rem;margin:-50rem 0 0 -28.125rem;padding:3rem 2.4rem 2rem}
+.portrait .head,.portrait .main{display:block;text-align:center;height:auto}
+.portrait .who,.portrait .dates,.portrait .clock,.portrait .next{width:100%;text-align:center}
+.portrait .main{height:auto}
+.portrait .clock{line-height:13.5rem}
+.portrait .next{padding:.8rem 1.2rem}
+.portrait #hm{font-size:15rem}
+.portrait #sec{font-size:4rem}
+.portrait .cards{display:block;width:100%}
+.portrait .card{width:100%;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:.7rem;padding:.2rem 1.6rem}
+.portrait .card .ar{width:9.5rem;text-align:left}
+.portrait .card .la{width:9.5rem;text-align:left}
+.portrait .card .adh{width:12.5rem;margin:0;text-align:left}
+.portrait .card .lbl{font-size:1.2rem;width:5rem;margin:0}
+.portrait .card .lbl span{display:block}
+.portrait .card .lbl .sep{display:none}
+.portrait .card .iq{-webkit-flex:1;flex:1;text-align:right;font-size:5rem;line-height:1.15}
+.portrait .card .iq.two{font-size:2.7rem;line-height:5.75rem}
+.portrait .card .iq.three{font-size:1.75rem;line-height:5.75rem}
+.portrait .foot{-webkit-flex-wrap:wrap;flex-wrap:wrap;height:auto}
+.portrait .news{-webkit-flex:none;flex:none;-webkit-order:3;order:3;width:100%;margin-top:1rem}
+
+/* Arabe seul : lecture de droite à gauche */
+.rtl .head,.rtl .main,.rtl .cards,.rtl .foot{direction:rtl}
+.rtl .who{text-align:right}
+.rtl .dates{text-align:left}
+.rtl.portrait .who{text-align:center}
+.rtl.portrait .dates{text-align:center}
+.rtl .extra .item{margin:0 0 0 2.6rem}
+.rtl .qr span{text-align:left;margin:0 0 0 1rem}
+.rtl .card .la{display:none}
+.rtl .card .ar{font-size:3.4rem;line-height:1.55}
+.rtl .clock{text-align:right}
+.rtl.portrait .clock{text-align:center}
+
+/* Réglages et choix de la mosquée */
+button,input{font:inherit;color:#F8F5EE}
+button{background:#16335E;border:.16rem solid rgba(255,255,255,.16);border-radius:.9rem;font-size:1.9rem;padding:.7rem 1.5rem;margin:.35rem;cursor:pointer}
+button.sel{background:#E9BE62;color:#1C1405;border-color:#F8DC8C;font-weight:700}
+button:focus,input:focus{outline:.35rem solid #fff;outline-offset:.15rem}
+#menu{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(3,8,18,.82);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.box{background:#0F2442;border-radius:1.6rem;padding:2rem 2.6rem;max-width:94%}
+.box .row{margin:.8rem 0}
+.box .row>span{display:inline-block;width:22rem;font-size:1.9rem;color:#D5DFEB}
+.portrait .box .row>span{display:block;width:auto}
+#picker{position:fixed;left:0;top:0;right:0;bottom:0;overflow-y:auto;padding:3rem 5rem;background:#0B1B36}
+#picker h1{font-size:3.6rem;margin:0}
+#picker p{font-size:1.9rem;color:#A6BCD4;margin:.6rem 0 1.2rem;max-width:80rem}
+#pickLang{margin:0 -.35rem 1rem}
+#pickFilter{display:block;width:44rem;max-width:100%;font-size:2rem;padding:.9rem 1.3rem;border-radius:.9rem;border:.16rem solid rgba(255,255,255,.3);background:#071224;margin-bottom:1.2rem}
+#pickList{margin:0 -.35rem;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+#pickList button{width:43.8rem;text-align:left;line-height:1.25}
+.portrait #pickList button,.small #pickList button{width:100%}
+#pickList small{display:block;font-size:1.45rem;color:#A6BCD4}
+#pickList small.ok{color:#F8DC8C}
+/* Téléphone ou petite fenêtre : la page de choix reste lisible */
+.small #picker{padding:20px;font-size:16px}
+.small #picker h1{font-size:26px}
+.small #picker p,.small #picker button,.small #pickFilter{font-size:17px;padding:10px 14px}
+.small #picker p{padding:0}
+.small #pickList small{font-size:14px}
+.small .box button,.small .box .row>span{font-size:16px;padding:9px 13px;width:auto}
