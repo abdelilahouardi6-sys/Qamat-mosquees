@@ -305,6 +305,23 @@
       : { tall: false, W: 100, H: 56.25, top: 10.6, horizon: 27, under: 3.4, facade: { W: 100, H: 24.65, half: 7.3, head: 4.4, base: 18.95, first: 10.4, step: 19.8 } };
   }
 
+  /** Rectangles (en pixels) des textes posés sur le ciel, avec une marge. */
+  function textZones() {
+    var zones = [], range = document.createRange(), pad = 1.3 * unit;
+    function add(b, side) {
+      if (b.width) zones.push({ left: b.left - side, right: b.right + side, top: b.top - pad, bottom: b.bottom + pad });
+    }
+    [].forEach.call(document.querySelectorAll('#marks .n, #marks .t, #name, #city, #hijri, #greg'), function (n) {
+      range.selectNodeContents(n);
+      add(range.getBoundingClientRect(), pad);
+    });
+    ['night', 'white', 'fast', 'moon'].forEach(function (id) { add($(id).getBoundingClientRect(), pad); });
+    // Le milieu change chaque seconde : on lui garde une largeur fixe.
+    var c = $('center').getBoundingClientRect(), middle = (c.left + c.right) / 2, half = 22 * unit;
+    zones.push({ left: middle - half, right: middle + half, top: c.top, bottom: c.bottom + pad });
+    return zones;
+  }
+
   /** Le ciel, la façade et les textes : redessinés une fois par minute ou quand la situation change. */
   function renderBoard(st, w, ms) {
     var t = T(), rtl = opt.l === 'ar';
@@ -430,6 +447,9 @@
     fast = E.fasting(data, ms, zone, opt.hij, opt.imsak);
     renderFast(st, ms, !!white);
     S.drawMoon($('moon'), ms, Math.round(5 * unit));
+
+    // De nuit, le ciel est redessiné une fois les textes placés, sans étoile autour d'eux.
+    if (sky.alt < -4) S.drawSky(canvas, g, axis, data.mosque, ms, marks, textZones());
 
     $('prayer').hidden = st.phase !== 'prayer';
     if (st.phase === 'prayer') {

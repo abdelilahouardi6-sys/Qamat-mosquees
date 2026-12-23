@@ -87,7 +87,7 @@ window.QamatSky = (function () {
     };
   }
 
-  function drawSky(canvas, g, axis, place, now, marks) {
+  function drawSky(canvas, g, axis, place, now, marks, avoid) {
     var c = canvas.getContext('2d');
     var u = g.u, W = canvas.width / u, H = canvas.height / u, ox = (W - g.W) / 2, oy = (H - g.H) / 2;
     var alt = sunAltitude(now, place.latitude, place.longitude);
@@ -106,6 +106,9 @@ window.QamatSky = (function () {
     if (night) {
       c.fillStyle = '#fff';
       STARS.forEach(function (s) {
+        // Pas d'étoile contre un texte : à côté d'un mot, elle se lit comme un point ou un deux-points.
+        var x = s[0] * W * u, y = s[1] * (oy + g.horizon) * u;
+        if (avoid && avoid.some(function (b) { return x > b.left && x < b.right && y > b.top && y < b.bottom; })) return;
         c.globalAlpha = night * s[3] * (1 - 0.6 * s[1]);
         c.beginPath();
         c.arc(s[0] * W, s[1] * (oy + g.horizon), s[2], 0, 7);
