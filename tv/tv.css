@@ -217,3 +217,18 @@ button:focus,input:focus{outline:.35rem solid #fff;outline-offset:.15rem}
 .small #picker p{padding:0}
 .small #pickList small{font-size:14px}
 .small .box button,.small .box .row>span{font-size:16px;padding:9px 13px;width:auto}
+
+/* Mélanges de couleurs : bandeau et encadrés assortis au ciel et à la façade (tv/sky.js, THEMES) */
+.c-prieres .foot:before{background:#170E38}
+.c-prieres #night{background:rgba(30,24,92,.86);border-color:#A9B8FF}
+.c-prieres #white,.c-prieres #fast{background:rgba(104,24,58,.86);border-color:#FFB09A}
+.c-prieres .arch .ar{color:#fff}
+.c-zellige .foot:before{background:#042B28}
+.c-zellige #night{background:rgba(5,66,58,.88);border-color:#F0C468}
+.c-zellige #white,.c-zellige #fast{background:rgba(122,48,26,.88);border-color:#F6D27A}
+.c-emeraude .foot:before{background:#250A24}
+.c-emeraude #night{background:rgba(74,24,62,.86);border-color:#F2A56B}
+.c-emeraude #white,.c-emeraude #fast{background:rgba(74,24,62,.86);border-color:#F2A56B}
+.c-emeraude .arch .ar{color:#FFC79A}
+.c-prieres .arch.past,.c-zellige .arch.past,.c-emeraude .arch.past{opacity:.86}
+.c-prieres .arch.on .ar,.c-emeraude .arch.on .ar{color:#1C1405}
