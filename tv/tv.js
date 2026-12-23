@@ -249,8 +249,7 @@
     var w = window.innerWidth, h = window.innerHeight, tall = h > w;
     unit = tall ? Math.min(w / 56.25, h / 100) : Math.min(w / 100, h / 56.25);
     document.documentElement.style.fontSize = unit + 'px';
-    S.setTheme(param('c'));
-    document.body.className = (param('c') ? 'c-' + param('c') + ' ' : '') + (tall ? 'portrait ' : '') + (Math.min(w, h) < 500 ? 'small ' : '') + (opt.l === 'ar' ? 'rtl ' : '') +
+    document.body.className = (tall ? 'portrait ' : '') + (Math.min(w, h) < 500 ? 'small ' : '') + (opt.l === 'ar' ? 'rtl ' : '') +
       (/idle/.test(document.body.className) ? 'idle' : '');
     fitName();
     minute = ''; // redessine le ciel à la bonne taille
