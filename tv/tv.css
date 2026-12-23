@@ -4,58 +4,63 @@
 @font-face{font-family:"Qamat Latin";font-weight:700;src:url(fonts/barlow-700.woff2) format("woff2"),url(fonts/barlow-700.woff) format("woff")}
 @font-face{font-family:"Qamat Arabe";font-weight:500;src:url(fonts/kufi-500.woff2) format("woff2"),url(fonts/kufi-500.woff) format("woff");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Qamat Arabe";font-weight:700;src:url(fonts/kufi-700.woff2) format("woff2"),url(fonts/kufi-700.woff) format("woff");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+/* Petits mots arabes et hadith : une écriture simple, dont les points restent séparés vus du fond de la salle. Le coufique est gardé pour les grands noms de prière. */
+@font-face{font-family:"Qamat Lisible";font-weight:500;src:url(fonts/plex-arabe-500.woff2) format("woff2"),url(fonts/plex-arabe-500.woff) format("woff");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Qamat Lisible";font-weight:700;src:url(fonts/plex-arabe-700.woff2) format("woff2"),url(fonts/plex-arabe-700.woff) format("woff");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:#071224}
 body{margin:0;min-height:100vh;overflow:hidden;color:#F8F5EE;background:#0B1B36;background:linear-gradient(180deg,#132A4F 0%,#0B1B36 55%,#071224 100%);
-  font-family:"Qamat Latin","Qamat Arabe",system-ui,"Noto Sans Arabic",sans-serif;font-weight:500;line-height:1.15;-webkit-font-smoothing:antialiased}
+  font-family:"Qamat Latin","Qamat Lisible",system-ui,"Noto Sans Arabic",sans-serif;font-weight:500;line-height:1.15;-webkit-font-smoothing:antialiased}
 body.idle{cursor:none}
 
 #sky{position:fixed;left:0;top:0;width:100%;height:100%}
 #screen{position:fixed;left:50%;top:50%;width:100rem;height:56.25rem;margin:-28.125rem 0 0 -50rem;text-shadow:0 .08rem .5rem rgba(4,10,28,.55)}
 .who{position:absolute;left:2.6rem;top:1.7rem;width:35rem}
 #name{font-size:3.1rem;font-weight:700;line-height:1.15;max-height:7.2rem;overflow:hidden}
+/* Nom sur deux lignes : plus petit, pour que l’encadré de la nuit ne touche pas le chemin du soleil. */
+.who.long #night{margin-top:.4rem}
 #logo{position:absolute;left:0;top:0;width:5.7rem;height:5.7rem;padding:.35rem;border-radius:.9rem;background:#fff;object-fit:contain}
 .who.has #name,.who.has #city{margin-left:6.9rem}
-#city{font-size:1.7rem;margin-top:.2rem}
+#city{font-size:1.8rem;margin-top:.2rem}
 .dates{position:absolute;right:2.4rem;top:1.7rem;text-align:right;white-space:nowrap;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
 #moon{width:5rem;height:5rem;margin-left:1rem}
 #hijri{font-size:2.5rem;font-weight:700;color:#FFE7A8}
-#greg{font-size:1.8rem;margin-top:.3rem}
+#greg{font-size:2rem;margin-top:.3rem}
 
 /* Jours blancs, sous la lune */
-#white,#fast{position:absolute;right:2.4rem;top:7.5rem;text-align:center;padding:.5rem 1.3rem .6rem;border:.14rem solid #FFE7A8;border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
-#white .w1,#fast .w1{font-size:1.9rem;font-weight:700;color:#FFE7A8}
-#white .w2,#fast .w2{font-size:1.6rem}
+#white,#fast{position:absolute;right:2.4rem;top:7.5rem;text-align:center;padding:.5rem 1rem .6rem;border:.14rem solid #FFE7A8;border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
+#white .w1,#fast .w1{font-size:2.2rem;font-weight:700;color:#FFE7A8}
+#white .w2,#fast .w2{font-size:1.85rem}
 #white .w2:first-letter,#fast .w2:first-letter{text-transform:uppercase}
-#white .w3,#fast .w3{font-size:1.4rem;color:#D5DFEB}
+#white .w3,#fast .w3{font-size:1.8rem;color:#E4EBF4}
 
 /* Ramadan, à la même place : jour du mois, imsak, iftar, tarawih */
 #fast{padding:.5rem .8rem .5rem}
-#fast .w2{font-size:1.45rem}
+#fast .w2{font-size:1.7rem}
 #fast .parts{margin-top:.35rem;padding-top:.35rem;border-top:.1rem solid rgba(255,231,168,.35)}
-#fast .part{display:inline-block;vertical-align:top;padding:0 .8rem}
-#fast .ar{font-size:1.35rem;font-weight:700;color:#F8DC8C}
-#fast .la{font-size:1.3rem;color:#D5DFEB}
-#fast .t{font-size:2.3rem;font-weight:700;line-height:1.1;direction:ltr}
-#fast .t.after{font-size:1.5rem;line-height:2.53rem;direction:inherit}
+#fast .part{display:inline-block;vertical-align:top;padding:0 .7rem}
+#fast .ar{font-size:1.7rem;font-weight:700;color:#F8DC8C}
+#fast .la{font-size:1.65rem;color:#E4EBF4}
+#fast .t{font-size:2.6rem;font-weight:700;line-height:1.1;direction:ltr}
+#fast .t.after{font-size:1.75rem;line-height:2.86rem;direction:inherit}
 #fast.now{background:rgba(58,40,4,.86)}
 #fast .dua{font-size:1.75rem;font-weight:700;white-space:normal;width:22rem;line-height:1.6;margin:.2rem auto 0}
 
 /* Milieu de la nuit et dernier tiers, sous le nom de la mosquée */
-#night{display:inline-block;margin-top:.8rem;padding:.5rem .4rem .5rem;border:.14rem solid rgba(213,223,235,.55);border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
-#night .part{display:inline-block;vertical-align:top;padding:0 1rem;text-align:center}
+#night{display:inline-block;margin-top:.6rem;padding:.4rem .2rem .4rem;border:.14rem solid rgba(213,223,235,.55);border-radius:1.1rem;background:rgba(7,18,36,.72);white-space:nowrap;line-height:1.2;text-shadow:none}
+#night .part{display:inline-block;vertical-align:top;padding:0 .8rem;text-align:center}
 #night .part+.part{border-left:.1rem solid rgba(213,223,235,.35)}
-#night .ar{font-size:1.45rem;font-weight:700;color:#F8DC8C}
-#night .la{font-size:1.4rem;color:#D5DFEB}
-#night .t{font-size:2.5rem;font-weight:700;line-height:1.1;direction:ltr}
+#night .ar{font-size:1.75rem;font-weight:700;color:#F8DC8C}
+#night .la{font-size:1.65rem;color:#E4EBF4}
+#night .t{font-size:2.8rem;font-weight:700;line-height:1.1;direction:ltr}
 
 /* Sur le chemin du soleil : l'adhan de chaque prière */
 .mark{position:absolute;width:12rem;margin-left:-6rem;text-align:center;white-space:nowrap;line-height:1.05}
-.mark .n{font-size:1.7rem}
+.mark .n{font-size:1.85rem}
 .mark .t{font-size:2.7rem;font-weight:700;direction:ltr}
-.mark.small .n{font-size:1.35rem}
-.mark.small .t{font-size:1.8rem}
+.mark.small .n{font-size:1.7rem}
+.mark.small .t{font-size:2.1rem}
 .mark.on .t,.mark.on .n{color:#FFE08F}
 
 .center{position:absolute;left:0;top:14rem;width:100%;text-align:center}
@@ -72,13 +77,14 @@ body.idle{cursor:none}
 #facade{position:absolute;left:0;top:31.6rem;width:100%;height:24.65rem;text-shadow:none}
 #facade svg{position:absolute;left:-60rem;top:0}
 .arch{position:absolute;width:15rem;margin-left:-7.5rem;top:37.6rem;text-align:center;line-height:1.1;text-shadow:none}
+.arch .ar,#prayerAr{font-family:"Qamat Latin","Qamat Arabe",system-ui,"Noto Sans Arabic",sans-serif}
 .arch .ar{font-size:2.6rem;font-weight:700;color:#F8DC8C;line-height:1.25}
 .arch .la{font-size:1.9rem;font-weight:700}
-.arch .iq{font-size:5rem;font-weight:700;line-height:1.2;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
-.arch .iq.two{font-size:2.55rem;line-height:6rem}
-.arch .iq.three{font-size:2.5rem;line-height:3rem;white-space:normal}
+.arch .iq{font-size:5rem;font-weight:700;line-height:1.04;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
+.arch .iq.two{font-size:2.55rem;line-height:5.2rem}
+.arch .iq.three{font-size:2.5rem;line-height:2.6rem;white-space:normal}
 .arch .iq.no{color:#8FA5C0}
-.arch .lbl{font-size:1.25rem;color:#B9C8DB}
+.arch .lbl{font-size:1.9rem;color:#E4EBF4}
 .arch .adh{display:none}
 .arch.past{opacity:.72}
 .arch.on,.arch.on .ar,.arch.on .lbl,.arch.on .iq.no{color:#1C1405}
@@ -89,18 +95,18 @@ body.idle{cursor:none}
 .foot>div{position:relative;z-index:1}
 .extra{white-space:nowrap}
 .extra .item{display:inline-block;margin-right:2.6rem}
-.extra .k{font-size:1.45rem;color:#B9C8DB}
+.extra .k{font-size:1.8rem;color:#E4EBF4}
 .extra .v{font-size:2.5rem;font-weight:700;direction:ltr;line-height:1.05}
-.news{-webkit-flex:1;flex:1;padding:0 2rem;text-align:center;font-size:1.6rem;color:#E4EBF4;height:5.5rem;overflow:hidden;
+.news{-webkit-flex:1;flex:1;padding:0 2rem;text-align:center;font-size:1.9rem;color:#E4EBF4;height:5.5rem;overflow:hidden;
   display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
-.news b{display:block;color:#F8DC8C;font-size:1.25em}
-.news.quiet{font-size:1.45rem;color:#B9C8DB}
-.news.hadith{font-size:1.9rem}
-.news.hadith b{font-size:1.25rem;margin-bottom:.15rem}
+.news b{display:block;color:#F8DC8C;font-size:1.2em}
+.news.quiet{font-size:1.9rem;color:#E4EBF4}
+.news.hadith{font-size:2.1rem}
+.news.hadith b{font-size:1.6rem;margin-bottom:.1rem}
 .news.hadith .txt{line-height:1.12}
 .news.hadith[lang=ar] .txt{line-height:1.4}
 .qr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
-.qr span{font-size:1.4rem;color:#B9C8DB;width:11rem;text-align:right;margin-right:1rem}
+.qr span{font-size:1.75rem;color:#E4EBF4;width:12.5rem;text-align:right;margin-right:1rem}
 #foot .code{width:5.2rem;height:5.2rem;background:#fff;border-radius:.4rem;padding:.35rem;-webkit-flex-shrink:0;flex-shrink:0}
 #foot .code svg{width:100%;height:100%;display:block}
 
@@ -121,12 +127,12 @@ body.idle{cursor:none}
 .portrait #screen{width:56.25rem;height:100rem;margin:-50rem 0 0 -28.125rem}
 .portrait .who,.portrait .dates{position:static;width:100%;text-align:center;-webkit-justify-content:center;justify-content:center;padding:2rem 2rem 0}
 .portrait #marks{display:none}
-.portrait #white{position:static;width:34rem;margin:.6rem auto 0;padding:.2rem 1rem .3rem}
-.portrait #white .w2,.portrait #white .w3{display:inline-block;margin:0 .4rem;font-size:1.35rem}
+.portrait #white{position:static;width:46rem;margin:.6rem auto 0;padding:.2rem 1rem .3rem}
+.portrait #white .w2,.portrait #white .w3{display:inline-block;margin:0 .4rem;font-size:1.7rem}
 /* Sous l'arc du soleil */
 .portrait #night{position:absolute;left:50%;top:47.3rem;margin:0;-webkit-transform:translateX(-50%);transform:translateX(-50%)}
-.portrait #fast{position:static;width:41rem;margin:.5rem auto 0;padding:.15rem 1rem .25rem}
-.portrait #fast .w1,.portrait #fast .w2,.portrait #fast .w3{display:inline-block;margin:0 .4rem;font-size:1.35rem}
+.portrait #fast{position:static;width:52rem;margin:.5rem auto 0;padding:.15rem 1rem .25rem}
+.portrait #fast .w1,.portrait #fast .w2,.portrait #fast .w3{display:inline-block;margin:0 .35rem;font-size:1.7rem}
 .portrait #fast .parts{margin:0;padding:0;border:0}
 .portrait #fast .ar{display:none}
 .portrait #fast .la,.portrait #fast .t,.portrait #fast .t.after{display:inline-block;margin:0 .25rem;line-height:1.3}
@@ -143,7 +149,7 @@ body.idle{cursor:none}
 .portrait .arch .adh span{display:block;font-size:1.25rem;opacity:.8}
 .portrait .arch .iq,.portrait .arch .iq.two,.portrait .arch .iq.three{font-size:3.4rem;line-height:1.1;white-space:normal}
 .both .qr{margin-left:1.4rem}
-.both .qr span{width:8.2rem;font-size:1.25rem}
+.both .qr span{width:9.6rem;font-size:1.5rem;margin-right:.7rem}
 /* En hauteur, le texte (annonce, hadith) prend toute la largeur au-dessus du reste. */
 .portrait .foot{height:14.5rem;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-content:center;align-content:center}
 .portrait .news{-webkit-order:-1;order:-1;-webkit-flex:0 0 100%;flex:0 0 100%;height:6rem;padding:0;margin-bottom:.4rem}
@@ -151,7 +157,12 @@ body.idle{cursor:none}
 .portrait .who.has #name,.portrait .who.has #city{margin:0 7rem}
 .portrait #logo{left:2rem;top:2rem}
 .portrait #qrText{display:none}
-.portrait #giveText{width:7rem}
+.portrait .extra .k{font-size:1.6rem}
+.portrait .extra .item{margin-right:1.8rem}
+.portrait .both .qr span{font-size:1.5rem;width:8rem}
+.portrait .arch .lbl{font-size:1.7rem}
+.portrait .arch .adh span{font-size:1.5rem}
+.portrait .news.hadith{font-size:2rem}
 .portrait #foot .code{width:7rem;height:7rem}
 .portrait #prayerAr{font-size:5rem}
 .portrait #prayerQuiet{font-size:1.8rem}
@@ -165,7 +176,7 @@ body.idle{cursor:none}
 .rtl.portrait #fast .ar{display:inline-block}
 .rtl #night{direction:rtl}
 .rtl #night .part+.part{border-left:0;border-right:.1rem solid rgba(213,223,235,.35)}
-.rtl #night .ar{font-size:1.7rem}
+.rtl #night .ar{font-size:1.95rem}
 .rtl.portrait .who,.rtl.portrait .dates{text-align:center}
 .rtl .count .big,.rtl .under b{direction:rtl}
 .rtl #logo{left:auto;right:0}

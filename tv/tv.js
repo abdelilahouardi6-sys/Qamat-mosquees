@@ -259,7 +259,10 @@
     var n = $('name');
     if (!n.clientWidth) return;
     // Sur deux lignes au plus, en réduisant l'écriture si le nom est très long.
-    for (var size = 3.1; size >= 1.7; size -= 0.1) {
+    n.style.fontSize = '3.1rem';
+    var two = n.scrollHeight > 3.1 * 1.15 * unit + 2;
+    $('who').classList[two ? 'add' : 'remove']('long');
+    for (var size = two ? 2.6 : 3.1; size >= 1.7; size -= 0.1) {
       n.style.fontSize = size + 'rem';
       if (n.scrollHeight <= size * 1.15 * 2 * unit + 2) break;
     }
@@ -332,7 +335,7 @@
     clear(box);
     var placed = marks.map(function (m) { 
       // Le texte s'écarte un peu du chemin : vers la gauche le matin, vers la droite l'après-midi.
-      var aside = m.small ? -1.8 : m.key === 'asr' || m.key === 'maghrib' ? 1.4 : 0;
+      var aside = m.small ? -1.8 : m.key === 'maghrib' ? 1.4 : m.key === 'asr' ? 0.7 : 0;
       return { m: m, x: sky.geo.x(m.at) + (rtl ? -aside : aside), y: sky.geo.y(m.at) };
     });
     // Isha et Maghrib proches (été) : on écarte les textes, pas les points.
@@ -465,7 +468,7 @@
       var ahead = fast.tomorrow && fast.imsak;
       line = (ahead ? t.tomorrow + ' · ' : '') + t.dayOf.replace('{a}', p.day + (ahead ? 1 : 0)).replace('{b}', p.days);
       // Quand le compte à rebours est déjà au milieu de l'écran, on ne le répète pas ici.
-      if (fast.next && fast.next.kind === 'iftar' && st.key !== 'maghrib') line += ' · ' + t.iftar + ' ' + inWord() + ' ' + inMinutes(fast.next.at - ms);
+      if (fast.next && fast.next.kind === 'iftar' && st.key !== 'maghrib') line = t.dayOf.replace(/\{a\}.*\{b\}/, p.day + '/' + p.days) + ' · ' + t.iftar + ' ' + inWord() + ' ' + inMinutes(fast.next.at - ms);
     } else if (p.inDays === 1) line = t.tomorrow;
     else line = (rtl && p.inDays === 2 ? t.startsIn2 : rtl && p.inDays <= 10 ? t.startsInFew : t.startsIn).replace('{n}', p.inDays);
     box.appendChild(el('div', 'w2', line));
@@ -562,7 +565,13 @@
   function fitNews() {
     var box = $('news');
     box.style.fontSize = '';
-    for (var size = 1.9; box.scrollHeight > box.clientHeight + 1 && size >= 1.1; size -= 0.1) box.style.fontSize = size.toFixed(1) + 'rem';
+    // On additionne les lignes : scrollHeight ne compte pas ce qui dépasse en haut d'un texte centré.
+    function tall() {
+      var h = 0;
+      for (var i = 0; i < box.children.length; i++) h += box.children[i].offsetHeight;
+      return h > box.clientHeight || box.scrollHeight > box.clientHeight + 1;
+    }
+    for (var size = 2.1; tall() && size >= 1.1; size -= 0.1) box.style.fontSize = size.toFixed(1) + 'rem';
   }
 
   /**
@@ -799,6 +808,8 @@
 
   window.addEventListener('resize', layout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+  // Les polices arrivent après le premier affichage : on remesure le bandeau.
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { fitName(); if ($('news').firstChild) fitNews(); });
   layout();
   if (opt.id) {
     save();
