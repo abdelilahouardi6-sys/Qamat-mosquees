@@ -819,7 +819,20 @@
     if (navigator.wakeLock && document.visibilityState === 'visible') {
       navigator.wakeLock.request('screen').then(null, function () { /* refusé : réglage de la télé */ });
     }
+    playAwake();
   }
+  /** Beaucoup de télés ignorent wakeLock : le film caché derrière le ciel doit toujours tourner. */
+  function playAwake() {
+    var film = $('awake');
+    if (!film || !film.play || (!film.paused && !film.error)) return;
+    if (film.error) film.load();
+    film.muted = true;
+    var started = film.play();
+    if (started && started.then) started.then(null, function () { /* refusé : nouvel essai à la minute ou à la touche suivante */ });
+  }
+  setInterval(playAwake, 60000);
+  document.addEventListener('keydown', playAwake);
+  document.addEventListener('click', playAwake);
   document.addEventListener('visibilitychange', stayAwake);
   stayAwake();
 
