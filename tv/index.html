@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- À chaque publication, changer le numéro partout dans ce fichier : les écrans ouverts se mettent à jour seuls. -->
-<html lang="fr" data-version="11">
+<html lang="fr" data-version="12">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 <meta name="description" content="Écran télé pour la salle de prière : heure, adhan, iqama et compte à rebours de la mosquée.">
 <meta name="theme-color" content="#071224">
 <link rel="icon" type="image/png" href="icone.png">
-<link rel="stylesheet" href="tv.css?v=11">
+<link rel="stylesheet" href="tv.css?v=12">
 </head>
 <body>
 <!-- Film muet et uni, caché derrière le ciel : une télé qui lit une vidéo plein écran ne lance pas son écran de veille. -->
@@ -27,6 +27,7 @@
   </div>
   <div id="facade"></div>
   <div id="arches"></div>
+  <div id="credit" hidden></div>
   <div class="foot" id="foot">
     <div class="extra" id="extra"></div>
     <div class="news" id="news"></div>
@@ -57,12 +58,13 @@
   <div id="pickList"></div>
 </div>
 
-<script src="lib/adhan.js?v=11"></script>
-<script src="lib/tz-lookup.js?v=11"></script>
-<script src="../qrcode.js?v=11"></script>
-<script src="engine.js?v=11"></script>
-<script src="sky.js?v=11"></script>
-<script src="hadiths.js?v=11"></script>
-<script src="tv.js?v=11"></script>
+<script src="lib/adhan.js?v=12"></script>
+<script src="lib/tz-lookup.js?v=12"></script>
+<script src="../qrcode.js?v=12"></script>
+<script src="engine.js?v=12"></script>
+<script src="sky.js?v=12"></script>
+<script src="hadiths.js?v=12"></script>
+<script src="fonds.js?v=12"></script>
+<script src="tv.js?v=12"></script>
 </body>
 </html>

@@ -87,7 +87,23 @@ window.QamatSky = (function () {
     };
   }
 
-  function drawSky(canvas, g, axis, place, now, marks, avoid) {
+  /**
+   * Photo choisie comme fond : remplit l'écran, un peu assombrie là où passent les textes.
+   * photo = { img, veil } ; veil (0 à 1) : force de l'assombrissement.
+   */
+  function drawPhoto(c, photo, W, H) {
+    var w = photo.img.naturalWidth, h = photo.img.naturalHeight, k = Math.max(W / w, H / h);
+    c.drawImage(photo.img, (W - w * k) / 2, (H - h * k) / 2, w * k, h * k);
+    var v = photo.veil, veil = c.createLinearGradient(0, 0, 0, H);
+    veil.addColorStop(0, 'rgba(6,10,30,' + Math.min(0.85, v * 1.35) + ')');
+    veil.addColorStop(0.3, 'rgba(6,10,30,' + v * 0.85 + ')');
+    veil.addColorStop(0.56, 'rgba(6,10,30,' + v + ')');
+    veil.addColorStop(1, 'rgba(6,10,30,' + v * 0.7 + ')');
+    c.fillStyle = veil;
+    c.fillRect(0, 0, W, H);
+  }
+
+  function drawSky(canvas, g, axis, place, now, marks, avoid, photo) {
     var c = canvas.getContext('2d');
     var u = g.u, W = canvas.width / u, H = canvas.height / u, ox = (W - g.W) / 2, oy = (H - g.H) / 2;
     var alt = sunAltitude(now, place.latitude, place.longitude);
@@ -95,15 +111,18 @@ window.QamatSky = (function () {
     var geo = geometry(g, axis, place);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.scale(u, u);
-    var sky = c.createLinearGradient(0, 0, 0, oy + g.horizon + g.under);
-    sky.addColorStop(0, rgb(p[0]));
-    sky.addColorStop(0.55, rgb(p[1]));
-    sky.addColorStop(1, rgb(p[2]));
-    c.fillStyle = sky;
-    c.fillRect(0, 0, W, H);
+    if (photo) drawPhoto(c, photo, W, H);
+    else {
+      var sky = c.createLinearGradient(0, 0, 0, oy + g.horizon + g.under);
+      sky.addColorStop(0, rgb(p[0]));
+      sky.addColorStop(0.55, rgb(p[1]));
+      sky.addColorStop(1, rgb(p[2]));
+      c.fillStyle = sky;
+      c.fillRect(0, 0, W, H);
+    }
 
     var night = Math.max(0, Math.min(1, (-alt - 4) / 9));
-    if (night) {
+    if (night && !photo) {
       c.fillStyle = '#fff';
       STARS.forEach(function (s) {
         // Pas d'étoile contre un texte : à côté d'un mot, elle se lit comme un point ou un deux-points.
@@ -120,7 +139,7 @@ window.QamatSky = (function () {
     c.translate(ox, oy);
     var shown = now >= axis.from && now <= axis.to;
     var sx = geo.x(now), sy = geo.y(now);
-    if (shown && alt > -14) {
+    if (shown && alt > -14 && !photo) {
       // Lueur du soleil, large et basse à l'aube et au couchant.
       var r = alt > 8 ? 20 : 34;
       var glow = c.createRadialGradient(sx, Math.min(sy, g.horizon), 0, sx, Math.min(sy, g.horizon), r);
@@ -155,14 +174,16 @@ window.QamatSky = (function () {
     }
 
     // Collines : le soleil se couche derrière.
-    c.fillStyle = rgb(p[3]);
-    c.beginPath();
-    c.moveTo(-ox, H);
-    for (var hx = -ox; hx <= g.W + ox + 1; hx += 1) {
-      c.lineTo(hx, g.horizon + 0.5 - 1.1 * Math.sin(hx / 9 + 1) - 0.6 * Math.sin(hx / 3.7) * Math.sin(hx / 17));
+    if (!photo) {
+      c.fillStyle = rgb(p[3]);
+      c.beginPath();
+      c.moveTo(-ox, H);
+      for (var hx = -ox; hx <= g.W + ox + 1; hx += 1) {
+        c.lineTo(hx, g.horizon + 0.5 - 1.1 * Math.sin(hx / 9 + 1) - 0.6 * Math.sin(hx / 3.7) * Math.sin(hx / 17));
+      }
+      c.lineTo(g.W + ox, H);
+      c.fill();
     }
-    c.lineTo(g.W + ox, H);
-    c.fill();
 
     var wide = (axis.to - axis.from) * ox / g.W; // fenêtre plus large que l'écran prévu : jusqu'aux bords
     path(axis.from - wide, axis.to + wide, [0.25, 0.75], 'rgba(255,255,255,.6)', 0.2);
@@ -220,7 +241,7 @@ window.QamatSky = (function () {
    * Façade. f = { W, H, half } ; on = arche allumée ; part = part du temps écoulée (0 à 1) ou null.
    * Que des nombres et des couleurs calculés ici : rien ne vient des données.
    */
-  function facade(f, wall, on, part, past) {
+  function facade(f, wall, on, part, past, open) {
     var s = '<svg viewBox="-60 0 ' + (f.W + 120) + ' ' + f.H + '" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" style="width:' + (f.W + 120) + 'rem;height:' + f.H + 'rem">';
     var star = 'M2 .5L2.44 .94H3.06V1.56L3.5 2L3.06 2.44V3.06H2.44L2 3.5L1.56 3.06H.94V2.44L.5 2L.94 1.56V.94H1.56Z';
     s += '<defs><pattern id="z" width="4" height="4" patternUnits="userSpaceOnUse"><path d="' + star + '" fill="none" stroke="' + rgb(wall, 0.62) + '" stroke-width=".16"/>' +
@@ -233,14 +254,17 @@ window.QamatSky = (function () {
     // Merlons en escalier
     var top = 1.9, m = ''; // la frise (pattern b) commence à top + 0,45
     for (var x = -60; x < f.W + 60; x += 2.5) m += 'M' + x + ' ' + (top + 0.1) + 'v-.7h.45v-.6h.4v-.6h.8v.6h.4v.6h.45v.7z';
-    s += '<path d="' + m + '" fill="' + rgb(wall, 1.08) + '"/>';
-    s += '<rect x="-60" y="' + top + '" width="' + (f.W + 120) + '" height="' + (f.H - top) + '" fill="url(#w)"/>';
-    s += '<rect x="-60" y="' + top + '" width="' + (f.W + 120) + '" height="' + (f.H - top) + '" fill="url(#z)" opacity=".55"/>';
-    s += '<rect x="-60" y="' + (top + 0.35) + '" width="' + (f.W + 120) + '" height="1.4" fill="#1C1240"/><rect x="-60" y="' + (top + 0.45) + '" width="' + (f.W + 120) + '" height="1.2" fill="url(#b)"/>';
+    // Sur une photo, pas de mur : les arches sont posées directement sur le paysage.
+    if (!open) {
+      s += '<path d="' + m + '" fill="' + rgb(wall, 1.08) + '"/>';
+      s += '<rect x="-60" y="' + top + '" width="' + (f.W + 120) + '" height="' + (f.H - top) + '" fill="url(#w)"/>';
+      s += '<rect x="-60" y="' + top + '" width="' + (f.W + 120) + '" height="' + (f.H - top) + '" fill="url(#z)" opacity=".55"/>';
+      s += '<rect x="-60" y="' + (top + 0.35) + '" width="' + (f.W + 120) + '" height="1.4" fill="#1C1240"/><rect x="-60" y="' + (top + 0.45) + '" width="' + (f.W + 120) + '" height="1.2" fill="url(#b)"/>';
+    }
     f.centers.forEach(function (cx, i) {
       var p = arch(cx, f.half, f.base, f.head), lit = i === on;
-      if (lit) s += '<ellipse cx="' + cx + '" cy="' + (f.head + 7) + '" rx="' + f.half * 1.75 + '" ry="13" fill="url(#h)"/>';
-      s += '<path d="' + p + '" fill="none" stroke="' + rgb(wall, 0.45) + '" stroke-width="1.5"/>';
+      if (lit && !open) s += '<ellipse cx="' + cx + '" cy="' + (f.head + 7) + '" rx="' + f.half * 1.75 + '" ry="13" fill="url(#h)"/>';
+      s += '<path d="' + p + '" fill="none" stroke="' + (open ? 'rgba(6,10,30,.5)' : rgb(wall, 0.45)) + '" stroke-width="1.5"/>';
       s += '<path d="' + p + '" fill="url(#' + (lit ? 'l' : 'd' + i) + ')" stroke="' + (lit ? '#7A5414' : ARCHES[i][2]) + '" stroke-width="' + (lit ? 0.9 : 0.34) + '"' + (past[i] ? ' stroke-opacity=".5"' : '') + '/>';
       // Entre l'adhan et l'iqama, le contour de l'arche se remplit de lumière.
       if (lit && part !== null) s += '<path id="ring" d="' + p + '" fill="none" stroke="#fff" stroke-width=".9"/>';

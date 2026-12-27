@@ -5,6 +5,7 @@
   var E = window.QamatEngine;
   var S = window.QamatSky;
   var H = window.QamatHadiths;
+  var F = window.QamatFonds;
   // Mêmes valeurs que ../config.js, qui utilise une syntaxe trop récente pour les anciennes télés.
   // La clé « publishable » est publique : elle ne permet que de lire.
   var API = 'https://qckjmohrdlnxbyfufxwf.supabase.co/rest/v1/';
@@ -18,6 +19,7 @@
     hadith: 'حديث اليوم', bukhari: 'صحيح البخاري', muslim: 'صحيح مسلم', donate: 'ادعم مسجدك',
     ramadan: 'رمضان', imsak: 'الإمساك', iftar: 'الإفطار', iftarNow: 'حان وقت الإفطار', afterIsha: 'بعد العشاء', dayOf: 'اليوم {a} من {b}', imsakRow: 'الإمساك قبل الفجر',
     beforeIftar: 'قبل الإفطار · الساعة', firstDay: 'أول أيام الصيام: {d}', startsIn: 'بعد {n} يومًا', startsInFew: 'بعد {n} أيام', startsIn2: 'بعد يومين', lastTen: 'العشر الأواخر: تحرّوا ليلة القدر',
+    back: 'الخلفية', backSky: 'سماء المسجد', backAuto: 'حسب الصلاة', photo: 'الصورة',
     middle: 'منتصف الليل', lastThird: 'الثلث الأخير من الليل',
     fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumua: 'الجمعة',
     adhan: 'الأذان', adhanOf: 'أذان', iqamaOf: 'إقامة', h: 'س', min: 'د', s: 'ث', before: 'قبل إقامة {p} · الساعة', iqama: 'الإقامة', sunrise: 'الشروق', tarawih: 'التراويح',
@@ -36,6 +38,7 @@
     hadith: 'Hadith du jour', bukhari: 'Sahih al-Bukhari', muslim: 'Sahih Muslim', donate: 'Soutenez votre mosquée',
     ramadan: 'Ramadan', imsak: 'Imsak', iftar: 'Iftar', iftarNow: 'C’est l’heure de l’iftar', afterIsha: 'après Isha', dayOf: 'Jour {a} sur {b}', imsakRow: 'Imsak avant Fajr',
     beforeIftar: 'avant l’iftar · il est', firstDay: 'Premier jour : {d}', startsIn: 'dans {n} jours', lastTen: 'Les dix dernières nuits : cherchez la Nuit du Destin',
+    back: 'Fond', backSky: 'Ciel de la mosquée', backAuto: 'Selon la prière', photo: 'Photo',
     middle: 'Milieu de la nuit', lastThird: 'Dernier tiers',
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
     adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', h: 'h', min: 'min', s: 's', before: 'avant l’iqama {p} · il est', iqama: 'Iqama', sunrise: 'Lever', tarawih: 'Tarawih',
@@ -53,6 +56,7 @@
     hadith: 'Hadith of the day', bukhari: 'Sahih al-Bukhari', muslim: 'Sahih Muslim', donate: 'Support your mosque',
     ramadan: 'Ramadan', imsak: 'Imsak', iftar: 'Iftar', iftarNow: 'It is iftar time', afterIsha: 'after Isha', dayOf: 'Day {a} of {b}', imsakRow: 'Imsak before Fajr',
     beforeIftar: 'until iftar · it is', firstDay: 'First day: {d}', startsIn: 'in {n} days', lastTen: 'The last ten nights: seek Laylat al-Qadr',
+    back: 'Background', backSky: 'Mosque sky', backAuto: 'Follows the prayer', photo: 'Photo',
     middle: 'Middle of the night', lastThird: 'Last third',
     fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumua: 'Jumu’a',
     adhan: 'Adhan', adhanOf: 'Adhan', iqamaOf: 'Iqama', h: 'h', min: 'min', s: 's', before: 'until {p} iqama · it is', iqama: 'Iqama', sunrise: 'Sunrise', tarawih: 'Tarawih',
@@ -104,8 +108,15 @@
     h12: param('h') ? param('h') === '12' : !!saved.h12,
     hij: saved.hij === 1 || saved.hij === -1 ? saved.hij : 0,
     imsak: [0, 5, 10, 15, 20].indexOf(saved.imsak) >= 0 ? saved.imsak : 10,
+    back: backOk(param('fond')) ? param('fond') : backOk(saved.back) ? saved.back : 'ciel',
   };
   function save() { write(STORE, opt); }
+  /** Fond : « ciel » (dessiné), « auto » (une photo par prière) ou le nom d'une photo. */
+  function backOk(id) { return id === 'ciel' || id === 'auto' || !!fond(id); }
+  function fond(id) {
+    for (var i = 0; i < F.length; i++) if (F[i].id === id) return F[i];
+    return null;
+  }
   function T() { return LANGS[opt.l]; }
   /** Texte dans la langue choisie, avec l'arabe devant quand ce n'est pas déjà de l'arabe. */
   function both(key) { return opt.l === 'ar' ? AR[key] : AR[key] + ' · ' + T()[key]; }
@@ -244,13 +255,37 @@
     if (shown[id] !== text) { shown[id] = text; $(id).textContent = text; }
   }
 
+  // --- Photo de fond --------------------------------------------------------------------------------------
+
+  var photo = null; // { fond, img, veil } : la dernière photo arrivée
+  var photoAsked = '';
+  /** Photo à afficher pour la prière annoncée, ou null : fond dessiné, ou photo pas encore arrivée. */
+  function backdrop(lit, tall) {
+    if (opt.back === 'ciel') return null;
+    var f = opt.back === 'auto' ? F.filter(function (x) { return x.prayer === E.KEYS[lit]; })[0] : fond(opt.back);
+    var src = 'fonds/' + f.id + (tall ? '-v' : '') + '.jpg';
+    if (photoAsked !== src) {
+      photoAsked = src;
+      var img = new Image();
+      img.onload = function () {
+        if (photoAsked !== src) return;
+        photo = { fond: f, img: img, veil: f.veil };
+        minute = ''; // redessine l'écran avec la photo
+      };
+      // Pas d'Internet : le fond en place reste, nouvel essai dans une minute.
+      img.onerror = function () { setTimeout(function () { if (photoAsked === src) photoAsked = ''; }, 60000); };
+      img.src = src;
+    }
+    return photo;
+  }
+
   var unit = 10;
   function layout() {
     var w = window.innerWidth, h = window.innerHeight, tall = h > w;
     unit = tall ? Math.min(w / 56.25, h / 100) : Math.min(w / 100, h / 56.25);
     document.documentElement.style.fontSize = unit + 'px';
     document.body.className = (tall ? 'portrait ' : '') + (Math.min(w, h) < 500 ? 'small ' : '') + (opt.l === 'ar' ? 'rtl ' : '') +
-      (/idle/.test(document.body.className) ? 'idle' : '');
+      (/photo/.test(document.body.className) ? 'photo ' : '') + (/idle/.test(document.body.className) ? 'idle' : '');
     fitName();
     minute = ''; // redessine le ciel à la bonne taille
   }
@@ -343,10 +378,15 @@
       return { key: k, at: k === 'isha' ? ishaAt : moment(today.adhan[k]), time: today.adhan[k], on: !st.tomorrow && (st.key === k || (k === 'dhuhr' && st.key === 'jumua')) };
     });
     marks.push({ key: 'sunrise', at: moment(today.sunrise), time: today.sunrise, small: true });
+    var lit = st.key === 'jumua' ? 1 : E.KEYS.indexOf(st.key);
+    var back = backdrop(lit, g.tall);
+    document.body.classList[back ? 'add' : 'remove']('photo');
+    $('credit').hidden = !back;
+    if (back) set('credit', t.photo + t.colon + back.fond.by);
     var canvas = $('sky');
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    var sky = S.drawSky(canvas, g, axis, data.mosque, ms, marks);
+    var sky = S.drawSky(canvas, g, axis, data.mosque, ms, marks, null, back);
 
     var box = $('marks');
     clear(box);
@@ -377,10 +417,9 @@
 
     // La façade : une arche par prière
     f.centers = E.KEYS.map(function (k, n) { var x = f.first + n * f.step; return rtl ? f.W - x : x; });
-    var lit = st.key === 'jumua' ? 1 : E.KEYS.indexOf(st.key);
     var past = E.KEYS.map(function (k, n) { return st.tomorrow ? n !== lit : n < lit; });
     ring = st.phase === 'iqama' && st.key !== 'jumua' ? { from: E.instant(st.iso, st.day.adhan[st.key], zone), to: st.target } : null;
-    $('facade').innerHTML = S.facade(f, sky.wall, lit, ring ? 0 : null, past);
+    $('facade').innerHTML = S.facade(f, sky.wall, lit, ring ? 0 : null, past, !!back);
     if (ring && $('ring').getTotalLength) {
       ring.length = $('ring').getTotalLength();
       $('ring').style.strokeDasharray = ring.length;
@@ -449,7 +488,7 @@
     S.drawMoon($('moon'), ms, Math.round(5 * unit));
 
     // De nuit, le ciel est redessiné une fois les textes placés, sans étoile autour d'eux.
-    if (sky.alt < -4) S.drawSky(canvas, g, axis, data.mosque, ms, marks, textZones());
+    if (sky.alt < -4 && !back) S.drawSky(canvas, g, axis, data.mosque, ms, marks, textZones());
 
     $('prayer').hidden = st.phase !== 'prayer';
     if (st.phase === 'prayer') {
@@ -660,7 +699,8 @@
     return b;
   }
   function closeMenu() { $('menu').hidden = true; }
-  function openMenu() {
+  /** at : fond qu'on vient de choisir ; le menu se rouvre dessus, pour en essayer d'autres à la suite. */
+  function openMenu(at) {
     var t = T(), box = $('menuBox');
     clear(box);
     box.dir = opt.l === 'ar' ? 'rtl' : 'ltr';
@@ -687,6 +727,27 @@
     row(t.clock, [[false, '24 h'], [true, '12 h']], opt.h12, function (v) { opt.h12 = v; });
     row(t.hijriAdj, [[-1, '−1'], [0, '0'], [1, '+1']], opt.hij, function (v) { opt.hij = v; });
     row(t.imsakRow, [0, 5, 10, 15, 20].map(function (n) { return [n, n + ' ' + t.min]; }), opt.imsak, function (v) { opt.imsak = v; });
+    var backs = el('div', 'row backs');
+    backs.appendChild(el('span', null, t.back));
+    var tiles = el('div', 'tiles');
+    backs.appendChild(tiles);
+    [{ id: 'ciel', name: t.backSky }, { id: 'auto', name: t.backAuto }].concat(F).forEach(function (f) {
+      var b = button('', f.id === opt.back, function () {
+        opt.back = f.id;
+        save();
+        state = null;
+        tick();
+        openMenu(f.id);
+      });
+      var img = el('img');
+      img.alt = '';
+      img.src = 'fonds/' + f.id + '-mini.jpg';
+      b.appendChild(img);
+      b.appendChild(document.createTextNode(f[opt.l] || f.name));
+      b.setAttribute('data-back', f.id);
+      tiles.appendChild(b);
+    });
+    box.appendChild(backs);
     var last = el('div', 'row');
     var root = document.documentElement;
     var full = root.requestFullscreen || root.webkitRequestFullscreen;
@@ -695,7 +756,8 @@
     last.appendChild(c);
     box.appendChild(last);
     $('menu').hidden = false;
-    c.focus();
+    var chosen = typeof at === 'string' && box.querySelector('[data-back="' + at + '"]');
+    (chosen || c).focus();
   }
 
   // --- Choix de la mosquée -----------------------------------------------------------------------------------
