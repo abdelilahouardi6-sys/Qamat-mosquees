@@ -81,7 +81,10 @@ h1{font-size:28px;line-height:1.15;margin:10px 0 4px;text-wrap:balance}
   if (C.appStoreUrl) { const a = el('a', 'cta gold', t.ios); a.href = C.appStoreUrl; install.append(a); }
   install.append(el('p', 'small note', t.why));
 
-  if (!id) {
+  if (!id && !location.search && !location.hash) {
+    // Ouverte par le QR code d'une imsakiya sans mosquée : seulement l'app et ses liens.
+    content.replaceChildren(el('h1', null, 'Qamat · قامت'));
+  } else if (!id) {
     showState(t.missing);
   } else {
     window.loadMosque(id).then(({ mosque, schedule }) => {
